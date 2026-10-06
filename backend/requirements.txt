@@ -1,3 +1,12 @@
+# Production image + local dev base.
+# Everything here is imported by `app.main`, `scripts/daily_ingest.py`, their
+# transitive deps, or the test suite. Audited 2026-10-06: with just this file
+# installed, `import app.main` succeeds and no app.ml / app.retrieval /
+# app.verdict / app.llm modules are pulled in. ML/vector deps (torch,
+# sentence-transformers, qdrant-client) live in requirements-ml.txt so the
+# production image stays small — those features are shelved; see spec Phase 7
+# status.
+
 fastapi>=0.115
 uvicorn[standard]>=0.32
 sqlalchemy>=2.0
@@ -5,16 +14,19 @@ alembic>=1.13
 psycopg2-binary>=2.9
 pydantic-settings>=2.5
 python-dotenv>=1.0
+
+# Ingestion (daily_ingest.py)
 nba_api==1.11.4
 pandas==3.0.5
+
+# Auth
 passlib[bcrypt]>=1.7.4
 bcrypt<5.0                 # passlib 1.7.4 breaks on bcrypt 5.x
 pyjwt>=2.9
 email-validator>=2.2
-sentence-transformers>=6.0  # all-MiniLM-L6-v2 embeddings for the Phase 6 triage classifier
-qdrant-client>=1.11         # vector store for Phase 7 AI Verdict retrieval
 
-# Test deps — pytest + TestClient (uses httpx under the hood, already pulled
-# in by other transitive deps).
+# Tests. Small enough to keep in the production image too (pytest+httpx ~2 MB)
+# and avoids a third requirements file; CI/dev can pytest without a separate
+# install step.
 pytest>=8
 httpx>=0.27

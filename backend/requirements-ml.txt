@@ -1,0 +1,16 @@
+# ML / vector-store deps for the shelved Phase 6/7 pipeline.
+# Install into local dev separately when working on the triage classifier,
+# the retrieval layer, or the verdict synthesis:
+#     pip install -r requirements.txt -r requirements-ml.txt
+#
+# NOT installed in the production image — the API and daily_ingest.py don't
+# import anything from app.ml / app.retrieval / app.verdict / app.llm, so the
+# container doesn't need to carry the ~1 GB torch wheel.
+#
+# `pytest tests/` from the base install should still pass without these.
+# `pytest tests/` of any future Phase 6/7 tests will need this file installed.
+
+-r requirements.txt
+sentence-transformers>=6.0  # all-MiniLM-L6-v2 embeddings (triage classifier + Qdrant indexer)
+qdrant-client>=1.11         # vector store client
+scipy>=1.14                 # Spearman + friends in scripts/eval_*.py

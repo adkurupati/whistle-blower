@@ -104,10 +104,11 @@ def test_login_doesnt_affect_signup_bucket(client, seeded_user):
     assert r.status_code in (201, 409), r.text
 
 
-def test_different_ips_isolated(client, seeded_user):
+def test_different_ips_isolated(client, seeded_user, trust_proxy_header):
     """A noisy IP shouldn't lock out the user from a clean IP. We force two
     different X-Forwarded-For values and confirm each gets its own
-    budget."""
+    budget — but only when the backend is configured to trust the header
+    (the `trust_proxy_header` fixture flips the config)."""
     email = seeded_user["email"]
     # Burn the first IP's budget.
     hdr_bad = {"X-Forwarded-For": "203.0.113.9"}
@@ -128,6 +129,29 @@ def test_different_ips_isolated(client, seeded_user):
                     json={"email": email, "password": "wrong"},
                     headers={"X-Forwarded-For": "198.51.100.1"})
     assert r.status_code == 401, r.text
+
+
+def test_xff_ignored_when_trust_flag_off(client, seeded_user):
+    """When `trust_proxy_forwarded_header` is False (the default), the
+    limiter must ignore X-Forwarded-For — otherwise an attacker making
+    direct requests to the backend could rotate the header to bypass the
+    per-IP bucket. We prove it by hammering the backend with 6 "different"
+    forged XFFs and confirming the 6th still gets throttled, because the
+    real socket peer (localhost) is the only key that counts."""
+    email = seeded_user["email"]
+    forged = [f"203.0.113.{i}" for i in range(6)]
+    statuses = []
+    for ip in forged:
+        r = client.post(
+            "/auth/login",
+            json={"email": email, "password": "wrong"},
+            headers={"X-Forwarded-For": ip},
+        )
+        statuses.append(r.status_code)
+    # First 5 go to 401 (bad creds), 6th hits 429 — proving the forged XFF
+    # didn't rotate buckets.
+    assert statuses[:5] == [401] * 5, statuses
+    assert statuses[5] == 429, statuses
 
 
 def test_429_carries_retry_after_header(client, seeded_user):

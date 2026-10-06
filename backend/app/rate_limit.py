@@ -120,14 +120,22 @@ def reset_for_tests() -> None:
 # ---- key extraction ----
 
 def client_ip(request: Request) -> str:
-    """Best-effort client IP. Trusts the first X-Forwarded-For hop when
-    behind a reverse proxy (ALB, nginx); falls back to the socket peer. In
-    local dev with no proxy both resolve to the same thing. Deployment note:
-    only trust XFF when the app is actually behind a proxy that sets it —
-    an attacker can forge the header otherwise."""
-    xff = request.headers.get("x-forwarded-for")
-    if xff:
-        return xff.split(",")[0].strip()
+    """Best-effort client IP.
+
+    Only reads X-Forwarded-For when `settings.trust_proxy_forwarded_header`
+    is True — set it to True ONLY when the backend sits behind a reverse
+    proxy that OVERWRITES (not appends to) the X-Forwarded-For header with
+    the real client IP, so an attacker can't spoof the value by setting the
+    header on their inbound request. The prod compose nginx config does
+    exactly this. Any other deployment shape (local dev, direct exposure)
+    leaves this flag False and we use the TCP peer address, which the
+    attacker cannot forge."""
+    from app.config import settings
+
+    if settings.trust_proxy_forwarded_header:
+        xff = request.headers.get("x-forwarded-for")
+        if xff:
+            return xff.split(",")[0].strip()
     client = request.client
     return client.host if client else "unknown"
 

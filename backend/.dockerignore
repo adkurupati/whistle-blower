@@ -1,0 +1,37 @@
+# Keep the build context small AND keep secrets/data out of the image.
+
+# Secrets
+.env
+.env.*
+!.env.production.example
+
+# Local venv — image installs its own
+.venv/
+venv/
+env/
+
+# Byte-compiled
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Logs + runtime artefacts
+logs/
+*.log
+
+# Classifier training data, verdict judgments, sample dumps — not needed
+# in the production image and would bloat it
+data/
+
+# OS/editor cruft
+.DS_Store
+.vscode/
+.idea/
+Thumbs.db
+
+# Dev-only tooling / exploration scripts aren't needed in the production
+# image, but we DO want scripts/daily_ingest.py — so we keep scripts/ in
+# the context and rely on the slim base image. If scripts/ ever grows a
+# large asset, revisit.

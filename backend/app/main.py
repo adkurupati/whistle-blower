@@ -43,6 +43,7 @@ from app.schemas import (
     VoteIn,
     VoteOut,
 )
+from app.config import settings
 from app.rate_limit import (
     enforce_login_pre,
     enforce_signup_pre,
@@ -54,14 +55,19 @@ from app.season_type import is_public_game_id, public_games_filter
 
 app = FastAPI(title="WhistleBlower API")
 
-# Vite dev server runs on 5173. Add more origins here when deploying.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS origins come from settings. Local dev defaults to Vite on 5173; in
+# prod compose nginx serves the SPA and reverse-proxies /api/ to this
+# backend on the same origin, so CORS_ALLOW_ORIGINS should be [] there.
+# Mounting the middleware only when a non-empty list is set avoids a
+# needless preflight path in the same-origin case.
+if settings.cors_allow_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_allow_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 
 @app.get("/health")

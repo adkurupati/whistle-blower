@@ -133,3 +133,13 @@ def _reset_rate_limiter():
     reset_for_tests()
     yield
     reset_for_tests()
+
+
+@pytest.fixture
+def trust_proxy_header(monkeypatch):
+    """Opt-in: tell the rate limiter to trust X-Forwarded-For for this
+    test only. Mirrors the production configuration where nginx is in
+    front and overwrites the header."""
+    from app.config import settings
+    monkeypatch.setattr(settings, "trust_proxy_forwarded_header", True)
+    yield

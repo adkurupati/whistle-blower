@@ -1,0 +1,9 @@
+node_modules
+dist
+.vite
+.env
+.env.*
+__pycache__
+.DS_Store
+.vscode
+.idea
