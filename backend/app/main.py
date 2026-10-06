@@ -1,4 +1,4 @@
-from fastapi import Depends, FastAPI, HTTPException, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -43,7 +43,14 @@ from app.schemas import (
     VoteIn,
     VoteOut,
 )
+from app.rate_limit import (
+    enforce_login_pre,
+    enforce_signup_pre,
+    record_login_failure,
+    record_signup_attempt,
+)
 from app.scoring import compute_rankings, league_average_correct_rate
+from app.season_type import is_public_game_id, public_games_filter
 
 app = FastAPI(title="WhistleBlower API")
 
@@ -69,7 +76,10 @@ def health():
 
 
 @app.post("/auth/signup", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
-def signup(payload: SignupIn, db: Session = Depends(get_db)):
+def signup(payload: SignupIn, request: Request, db: Session = Depends(get_db)):
+    enforce_signup_pre(request)
+    record_signup_attempt(request)
+
     existing = db.execute(
         select(User).where(User.email == payload.email)
     ).scalar_one_or_none()
@@ -86,11 +96,19 @@ def signup(payload: SignupIn, db: Session = Depends(get_db)):
 
 
 @app.post("/auth/login", response_model=TokenOut)
-def login(payload: LoginIn, db: Session = Depends(get_db)):
+def login(payload: LoginIn, request: Request, db: Session = Depends(get_db)):
+    # Rate-limit BEFORE the DB lookup so a hot bucket doesn't still cost a
+    # bcrypt verify per hit.
+    enforce_login_pre(request, payload.email)
+
     user = db.execute(
         select(User).where(User.email == payload.email)
     ).scalar_one_or_none()
     if user is None or not verify_password(payload.password, user.hashed_password):
+        # Only failures consume a slot — a legitimate login on a shared IP
+        # (coffee-shop WiFi, office NAT) can't be locked out by somebody
+        # else's typos as long as their own password is right.
+        record_login_failure(request, payload.email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid credentials")
 
     token, expires_in = create_access_token(user.id)
@@ -205,6 +223,12 @@ def list_teams(db: Session = Depends(get_db)):
 
 @app.get("/games/{game_id}", response_model=GameDetail)
 def get_game(game_id: str, db: Session = Depends(get_db)):
+    # Preseason (prefix 001) and All-Star (003) are hidden at read time, same
+    # as not-found. 404 instead of a "visible but marked" state keeps the
+    # public API with one not-shown state and the frontend contract simple;
+    # if we ever surface preseason, flip the filter and no UI redesign.
+    if not is_public_game_id(game_id):
+        raise HTTPException(status_code=404, detail=f"game {game_id} not found")
     game = db.get(Game, game_id)
     if game is None:
         raise HTTPException(status_code=404, detail=f"game {game_id} not found")
@@ -308,9 +332,13 @@ def get_referee(referee_id: int, db: Session = Depends(get_db)):
         .join(home_alias, home_alias.id == Game.home_team_id)
         .join(away_alias, away_alias.id == Game.away_team_id)
         .where(GameOfficial.referee_id == referee_id)
+        .where(public_games_filter())
         .order_by(Game.date, Game.id)
     ).all()
 
+    # Fouls_personal/drawn is a crew-level aggregate — exclude preseason/
+    # all-star from the totals so the dashboard number matches the games
+    # list on the same page.
     totals = db.execute(
         select(
             func.coalesce(func.sum(PlayerGameStats.fouls_personal), 0),
@@ -318,7 +346,9 @@ def get_referee(referee_id: int, db: Session = Depends(get_db)):
         )
         .select_from(PlayerGameStats)
         .join(GameOfficial, GameOfficial.game_id == PlayerGameStats.game_id)
+        .join(Game, Game.id == PlayerGameStats.game_id)
         .where(GameOfficial.referee_id == referee_id)
+        .where(public_games_filter())
     ).one()
 
     # Official Score comes from the ranking computation — pull just this ref
@@ -349,7 +379,10 @@ def get_referee(referee_id: int, db: Session = Depends(get_db)):
 
 
 def _ensure_game_and_ref(db: Session, game_id: str, referee_id: int) -> None:
-    if db.get(Game, game_id) is None:
+    # Voting on a hidden (preseason / all-star) game would create a vote the
+    # UI can never surface — reject up front with the same 404 the game
+    # detail endpoint returns.
+    if not is_public_game_id(game_id) or db.get(Game, game_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"game {game_id} not found")
     if db.get(Referee, referee_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"referee {referee_id} not found")
