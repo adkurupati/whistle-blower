@@ -57,6 +57,7 @@ TEAMS: dict[int, TeamNames] = {
 PLAYER_NICKNAMES: dict[str, tuple[str, ...]] = {
     "jt": ("Jayson Tatum",),
     "jb": ("Jaylen Brown", "Jalen Brunson"),
+    "bam": ("Bam Adebayo",),
     "bron": ("LeBron James",),
     "lbj": ("LeBron James",),
     "king james": ("LeBron James",),

@@ -213,6 +213,32 @@ class L2MCallEmbedding(Base):
     model_name: Mapped[str] = mapped_column(String, nullable=False)
 
 
+class ChatQueryLog(Base):
+    """One row per RefereeAI message: speed, cost and outcome. The message
+    itself is deliberately not stored; /chat is open to anonymous users."""
+
+    __tablename__ = "chat_query_log"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )
+    outcome: Mapped[str] = mapped_column(String, nullable=False)   # or "llm_error"
+    reason: Mapped[str | None] = mapped_column(String)
+    provider: Mapped[str] = mapped_column(String, nullable=False)
+    model: Mapped[str] = mapped_column(String, nullable=False)
+    # template / llm / rejected / failed; see app/chat/service.py Usage.
+    wording: Mapped[str] = mapped_column(String, nullable=False)
+    wording_problem: Mapped[str | None] = mapped_column(String)
+    extract_ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    answer_ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    word_ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    total_ms: Mapped[int] = mapped_column(Integer, nullable=False)
+    input_tokens: Mapped[int] = mapped_column(Integer, nullable=False)
+    output_tokens: Mapped[int] = mapped_column(Integer, nullable=False)
+    cost_usd: Mapped[float] = mapped_column(Float, nullable=False)
+
+
 class RefVote(Base):
     __tablename__ = "ref_votes"
     __table_args__ = (

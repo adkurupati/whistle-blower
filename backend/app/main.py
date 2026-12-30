@@ -1,3 +1,9 @@
+import datetime
+import logging
+import time
+from functools import lru_cache
+from zoneinfo import ZoneInfo
+
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import delete, func, select, text
@@ -10,8 +16,17 @@ from app.auth import (
     hash_password,
     verify_password,
 )
+from app.chat.answer import cite
+from app.chat.embeddings import Embedder, get_embedder
+from app.chat.resolve import find_games, players_in
+from app.chat.retrieve import load_calls, report_status
+from app.chat.schemas import ChatIn, ChatOut, L2MReportOut
+from app.chat.service import Usage, chat as run_chat
+from app.config import settings
 from app.db import engine, get_db
+from app.llm.base import LLMError, cost_usd, get_provider
 from app.models import (
+    ChatQueryLog,
     FollowedTeam,
     Game,
     GameOfficial,
@@ -43,8 +58,8 @@ from app.schemas import (
     VoteIn,
     VoteOut,
 )
-from app.config import settings
 from app.rate_limit import (
+    enforce_chat,
     enforce_login_pre,
     enforce_signup_pre,
     record_login_failure,
@@ -52,6 +67,8 @@ from app.rate_limit import (
 )
 from app.scoring import compute_rankings, league_average_correct_rate
 from app.season_type import is_public_game_id, public_games_filter
+
+log = logging.getLogger(__name__)
 
 app = FastAPI(title="WhistleBlower API")
 
@@ -296,6 +313,87 @@ def get_game(game_id: str, db: Session = Depends(get_db)):
         home_box=home_box,
         away_box=away_box,
     )
+
+
+@app.get("/games/{game_id}/l2m", response_model=L2MReportOut)
+def get_game_l2m(game_id: str, db: Session = Depends(get_db)):
+    """Every reviewed call in the game's Last Two Minute report, in order."""
+    games = find_games(db, game_id=game_id)  # applies the public-games filter
+    if not games:
+        raise HTTPException(status_code=404, detail=f"game {game_id} not found")
+    report_id, known = report_status(db, game_id)
+    if report_id is None:
+        return L2MReportOut(
+            status="no_report" if known.last_outcome == "no_report" else "unknown",
+            calls=[],
+        )
+    calls = load_calls(db, report_id, players_in(db, [game_id]))
+    return L2MReportOut(status="report", calls=[cite(e, games[0]) for _, e in calls])
+
+
+@lru_cache(maxsize=1)
+def _chat_embedder() -> Embedder | None:
+    """None when switched off or unloadable: embeddings only add related-play
+    suggestions, so chat works without them. Cached either way, so a failed
+    download isn't retried on every message."""
+    if not settings.chat_use_embeddings:
+        return None
+    try:
+        return get_embedder()
+    except Exception:
+        log.exception("embedding model unavailable; chat continues without it")
+        return None
+
+
+def _user_today(timezone: str | None) -> datetime.date:
+    """The user's date, or Eastern (which game dates use) if unknown."""
+    try:
+        tz = ZoneInfo(timezone or "America/New_York")
+    except (KeyError, ValueError, OSError):
+        tz = ZoneInfo("America/New_York")
+    return datetime.datetime.now(tz).date()
+
+
+@app.post("/chat", response_model=ChatOut)
+def post_chat(payload: ChatIn, request: Request, db: Session = Depends(get_db)):
+    """Ask RefereeAI about a moment in a game. Answers only from L2M rows and
+    cites them. To answer a clarifying question, send back `state` with either
+    a new `message` or the `choice` of the option tapped."""
+    enforce_chat(request)
+    t0 = time.perf_counter()
+    try:
+        provider = get_provider()
+    except LLMError as e:
+        log.error("chat misconfigured: %s", e)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "RefereeAI isn't available right now"
+        ) from e
+
+    def record(outcome: str, reason: str | None, usage: Usage) -> None:
+        db.add(ChatQueryLog(
+            outcome=outcome, reason=reason, provider=provider.name,
+            model=provider.model, wording=usage.wording,
+            wording_problem=usage.wording_problem, extract_ms=usage.extract_ms,
+            answer_ms=usage.answer_ms, word_ms=usage.word_ms,
+            total_ms=round((time.perf_counter() - t0) * 1000),
+            input_tokens=usage.input_tokens, output_tokens=usage.output_tokens,
+            cost_usd=cost_usd(usage.input_tokens, usage.output_tokens),
+        ))
+        db.commit()
+
+    try:
+        answer, usage = run_chat(db, provider, payload,
+                                 today=_user_today(payload.timezone),
+                                 embedder=_chat_embedder())
+    except LLMError as e:
+        log.warning("chat extraction failed: %s", e)
+        record("llm_error", None, Usage())
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "RefereeAI couldn't read that just now. Try again in a moment.",
+        ) from e
+    record(answer.outcome, answer.reason, usage)
+    return answer
 
 
 @app.get("/referees/rankings", response_model=RefereeRankingsResponse)

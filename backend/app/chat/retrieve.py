@@ -13,6 +13,7 @@ from __future__ import annotations
 import datetime
 import html
 from dataclasses import dataclass, replace
+from typing import Mapping
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -66,11 +67,43 @@ class Retrieval:
         return [c for c in self.calls if c.in_window]
 
 
-def _display_name(raw: str, q: Resolved) -> str:
+def _display_name(raw: str, roster: Mapping[int, str]) -> str:
     """The roster spelling when we know who it is ('Jakob Poeltl', not the
     feed's 'Jakob P?ltl'); otherwise the raw string, e.g. a team name."""
-    pid = match_player_id(raw, q.roster)
-    return q.roster[pid] if pid is not None else raw
+    pid = match_player_id(raw, roster)
+    return roster[pid] if pid is not None else raw
+
+
+def report_status(session: Session, game_id: str) -> tuple[int | None, ReportStatus]:
+    """(l2m_reports.id or None, what we know about the report)."""
+    report_id = session.execute(
+        select(L2MReport.id).where(L2MReport.game_id == game_id)
+    ).scalar_one_or_none()
+    check = session.get(L2MCheck, game_id)
+    return report_id, ReportStatus(
+        has_report=report_id is not None,
+        last_checked=check.last_checked_at if check else None,
+        last_outcome=check.outcome if check else None,
+    )
+
+
+def load_calls(
+    session: Session, report_id: int, roster: Mapping[int, str],
+) -> list[tuple[L2MCall, Evidence]]:
+    """Every call in a report, in game order."""
+    rows = session.execute(
+        select(L2MCall)
+        .where(L2MCall.l2m_report_id == report_id)
+        .order_by(L2MCall.period, L2MCall.seconds_remaining.desc().nulls_last(),
+                  L2MCall.id)
+    ).scalars().all()
+    return [(c, Evidence(
+        id=c.id, period=c.period, pc_time=c.pc_time, seconds=c.seconds_remaining,
+        call_type=c.call_type.strip(), call_rating=c.call_rating,
+        committing=_display_name(c.committing_player_name, roster),
+        disadvantaged=_display_name(c.disadvantaged_player_name, roster),
+        comment=html.unescape(c.nba_comment).strip(), in_window=False,
+    )) for c in rows]
 
 
 def _tag_player(e: Evidence, q: Resolved, call: L2MCall) -> Evidence:
@@ -91,39 +124,17 @@ def _tag_player(e: Evidence, q: Resolved, call: L2MCall) -> Evidence:
 def retrieve(
     session: Session, q: Resolved, *, pad: float, embedder: Embedder | None = None,
 ) -> Retrieval:
-    report_id = session.execute(
-        select(L2MReport.id).where(L2MReport.game_id == q.game.id)
-    ).scalar_one_or_none()
-    check = session.get(L2MCheck, q.game.id)
-    status = ReportStatus(
-        has_report=report_id is not None,
-        last_checked=check.last_checked_at if check else None,
-        last_outcome=check.outcome if check else None,
-    )
+    report_id, status = report_status(session, q.game.id)
     if report_id is None:
         return Retrieval(status, [], [])
 
     low, high = q.moment.window(pad)
     period = l2m_period(q.moment.period) if q.moment.period else None
-    rows = session.execute(
-        select(L2MCall)
-        .where(L2MCall.l2m_report_id == report_id)
-        .order_by(L2MCall.period, L2MCall.seconds_remaining.desc().nulls_last(),
-                  L2MCall.id)
-    ).scalars().all()
-
     calls = []
-    for c in rows:
-        s = c.seconds_remaining
-        calls.append(_tag_player(Evidence(
-            id=c.id, period=c.period, pc_time=c.pc_time, seconds=s,
-            call_type=c.call_type.strip(), call_rating=c.call_rating,
-            committing=_display_name(c.committing_player_name, q),
-            disadvantaged=_display_name(c.disadvantaged_player_name, q),
-            comment=html.unescape(c.nba_comment).strip(),
-            in_window=(s is not None and low <= s <= high
-                       and (period is None or c.period == period)),
-        ), q, c))
+    for call, e in load_calls(session, report_id, q.roster):
+        in_window = (e.seconds is not None and low <= e.seconds <= high
+                     and (period is None or e.period == period))
+        calls.append(_tag_player(replace(e, in_window=in_window), q, call))
 
     return Retrieval(status, calls, _semantic(session, q, report_id, calls, embedder))
 

@@ -1,35 +1,172 @@
-"""Parsed question in, grounded answer out. The LLM steps (extraction before
-this, wording after it) plug in around this function, not inside it."""
+"""
+RefereeAI end to end: message -> extract -> resolve -> retrieve -> classify
+-> word. `answer_query` is the part with no LLM in it, which is what the eval
+and most tests exercise.
+"""
 
 from __future__ import annotations
 
 import datetime
+import logging
+import time
+from dataclasses import dataclass
+from typing import Literal
 
 from sqlalchemy.orm import Session
 
-from app.chat.answer import render, render_clarify, render_outside
-from app.chat.classify import classify
+from app.chat import extract as ex
+from app.chat import wording
+from app.chat.answer import cite, compose, render, render_clarify, render_outside
+from app.chat.classify import Decision, classify
 from app.chat.embeddings import Embedder
-from app.chat.resolve import Clarify, OutsideWindow, resolve
-from app.chat.retrieve import retrieve
-from app.chat.schemas import ChatAnswer, Choices, ParsedQuery
+from app.chat.resolve import (
+    Clarify, OutsideWindow, Resolved, merge_choices, players_in, resolve,
+)
+from app.chat.retrieve import Retrieval, retrieve
+from app.chat.schemas import ChatAnswer, ChatIn, ChatOut, ChatState, Choices, ParsedQuery
 from app.config import settings
+from app.llm.base import LLMError, LLMProvider, LLMResult
+
+log = logging.getLogger(__name__)
+MAX_RELATED = 2
+
+
+@dataclass
+class Usage:
+    """One chat turn's timings and tokens, for chat_query_log."""
+    extract_ms: int = 0
+    answer_ms: int = 0
+    word_ms: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    # template: no LLM wording tried. llm: used. rejected/failed: tried, and
+    # the template was sent instead.
+    wording: Literal["template", "llm", "rejected", "failed"] = "template"
+    wording_problem: str | None = None
+
+    def add(self, r: LLMResult) -> None:
+        self.input_tokens += r.input_tokens
+        self.output_tokens += r.output_tokens
+
+
+@dataclass
+class _Worked:
+    answer: ChatAnswer
+    resolved: Resolved | None = None
+    decision: Decision | None = None
+
+
+def _related(q: Resolved, d: Decision, r: Retrieval) -> list:
+    """Similar comments, offered only when there was no direct answer."""
+    if d.outcome != "not_reviewed":
+        return []
+    shown = {e.id for e in d.primary + d.elsewhere}
+    hits = [e for e in r.semantic if e.id not in shown
+            and (q.player_id is None or e.involves_player)]
+    return [cite(e, q.game) for e in hits[:MAX_RELATED]]
+
+
+def _work(
+    session: Session, query: ParsedQuery, *, today: datetime.date,
+    choices: Choices | None, embedder: Embedder | None, window_seconds: float | None,
+) -> _Worked:
+    resolved = resolve(session, query, today=today, choices=choices)
+    if isinstance(resolved, Clarify):
+        return _Worked(render_clarify(resolved))
+    if isinstance(resolved, OutsideWindow):
+        return _Worked(render_outside(resolved))
+    pad = settings.chat_window_seconds if window_seconds is None else window_seconds
+    found = retrieve(session, resolved, pad=pad, embedder=embedder)
+    decision = classify(resolved, found, today=today)
+    answer = render(resolved, decision)
+    answer.related = _related(resolved, decision, found)
+    return _Worked(answer, resolved, decision)
 
 
 def answer_query(
-    session: Session,
-    query: ParsedQuery,
-    *,
-    today: datetime.date,
-    choices: Choices | None = None,
-    embedder: Embedder | None = None,
+    session: Session, query: ParsedQuery, *, today: datetime.date,
+    choices: Choices | None = None, embedder: Embedder | None = None,
     window_seconds: float | None = None,
 ) -> ChatAnswer:
-    resolved = resolve(session, query, today=today, choices=choices)
-    if isinstance(resolved, Clarify):
-        return render_clarify(resolved)
-    if isinstance(resolved, OutsideWindow):
-        return render_outside(resolved)
-    pad = settings.chat_window_seconds if window_seconds is None else window_seconds
-    found = retrieve(session, resolved, pad=pad, embedder=embedder)
-    return render(resolved, classify(resolved, found, today=today))
+    """Parsed question in, grounded answer out. No LLM."""
+    return _work(session, query, today=today, choices=choices, embedder=embedder,
+                 window_seconds=window_seconds).answer
+
+
+def _ms(t0: float) -> int:
+    return round((time.perf_counter() - t0) * 1000)
+
+
+def next_state(
+    session: Session, provider: LLMProvider, turn: ChatIn, *,
+    today: datetime.date, usage: Usage,
+) -> ChatState:
+    """Combine this turn with what came before."""
+    prev = turn.state or ChatState()
+    if turn.choice is not None:
+        # A tapped option is already structured; no need to interpret it.
+        return ChatState(query=prev.query,
+                         choices=merge_choices(prev.choices, turn.choice))
+
+    question = None
+    if prev.awaiting_reply:
+        # Re-derived rather than taken from the client, so nobody can put
+        # their own text into the prompt as "our" question.
+        question = answer_query(session, prev.query, today=today,
+                                choices=prev.choices).text
+        session.commit()  # don't hold a connection during the LLM call
+    t0 = time.perf_counter()
+    new, result = ex.extract(provider, turn.message, today=today, question=question)
+    usage.extract_ms = _ms(t0)
+    usage.add(result)
+    if new.player is None:
+        found = ex.spot_player(turn.message, players_in(session, None).values())
+        if found:
+            new = new.model_copy(update={"player": found})
+
+    if not prev.awaiting_reply and (turn.state is None or ex.names_a_game(new)):
+        return ChatState(query=new)  # a fresh question
+    choices = prev.choices.model_copy()
+    if ex.names_a_game(new):
+        choices.game_id = None
+    if new.player:
+        choices.player_id = None
+    if new.period:
+        choices.period = None
+    return ChatState(query=ex.merge(prev.query, new), choices=choices)
+
+
+def chat(
+    session: Session, provider: LLMProvider, turn: ChatIn, *,
+    today: datetime.date, embedder: Embedder | None = None,
+) -> tuple[ChatOut, Usage]:
+    """Raises LLMError only if the message couldn't be read at all. Wording
+    problems fall back to the template."""
+    usage = Usage()
+    state = next_state(session, provider, turn, today=today, usage=usage)
+
+    t0 = time.perf_counter()
+    worked = _work(session, state.query, today=today, choices=state.choices,
+                   embedder=embedder, window_seconds=None)
+    session.commit()
+    usage.answer_ms = _ms(t0)
+    answer, d = worked.answer, worked.decision
+    state.awaiting_reply = answer.outcome == "needs_clarification"
+
+    if (settings.chat_llm_wording and worked.resolved and d and d.primary
+            and len(d.primary) <= wording.MAX_ROWS):
+        rows = answer.citations[:len(d.primary)]
+        t0 = time.perf_counter()
+        try:
+            sentences, problem, result = wording.word(provider, turn.message, rows)
+            usage.add(result)
+            usage.wording = "rejected" if problem else "llm"
+            usage.wording_problem = problem
+            if problem is None:
+                answer.text = compose(worked.resolved, d, " ".join(sentences))
+        except LLMError as e:
+            log.warning("wording failed, using template: %s", e)
+            usage.wording = "failed"
+        usage.word_ms = _ms(t0)
+
+    return ChatOut(**answer.model_dump(), state=state), usage

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from app.chat.classify import Decision
 from app.chat.clock import Moment, format_clock, l2m_period_number, period_label
-from app.chat.resolve import Clarify, OutsideWindow, Resolved, _day
+from app.chat.resolve import Clarify, GameRef, OutsideWindow, Resolved, _day
 from app.chat.retrieve import Evidence
 from app.chat.schemas import ChatAnswer, CitedCall
 
@@ -35,14 +35,14 @@ def _period(e: Evidence) -> str:
     return period_label(n) if n is not None else e.period
 
 
-def cite(e: Evidence, q: Resolved) -> CitedCall:
+def cite(e: Evidence, game: GameRef) -> CitedCall:
     return CitedCall(
-        l2m_call_id=e.id, game_id=q.game.id, game_label=q.game.label,
-        game_date=q.game.date, period=_period(e), clock=_clock(e),
+        l2m_call_id=e.id, game_id=game.id, game_label=game.label,
+        game_date=game.date, period=_period(e), clock=_clock(e),
         call_type=e.call_type, call_rating=e.call_rating,
         ruling=RULINGS.get(e.call_rating or "", NOT_GRADED),
         committing=e.committing, disadvantaged=e.disadvantaged,
-        comment=e.comment, link=f"/games/{q.game.id}#call-{e.id}",
+        comment=e.comment, link=f"/games/{game.id}#call-{e.id}",
     )
 
 
@@ -94,44 +94,53 @@ def render_outside(o: OutsideWindow) -> ChatAnswer:
     )
 
 
-def render(q: Resolved, d: Decision) -> ChatAnswer:
+def lead(q: Resolved, d: Decision) -> str:
+    """The sentence that states the outcome. Never written by the LLM."""
     game = f"{q.game.label} on {_day(q.game.date)}"
     when = _moment(q.moment)
-    shown: list[Evidence] = d.primary[:]
 
     if d.outcome == "exact_match":
-        text = f"The L2M report for {game} reviewed this. {_listing(d.primary)}"
         if d.reason == "reviewed_in_window":
-            text = f"Here's what the L2M report for {game} reviewed. {_listing(d.primary)}"
-    elif d.outcome == "different_violation":
-        text = (f"The L2M report for {game} has no {_claim(q)} around {when}, "
-                "but it did review something else then")
-        text += (f", with other players listed. " if d.reason == "other_players"
-                 else ". ") + _listing(d.primary)
-    elif d.outcome == "not_reviewed":
+            return f"Here's what the L2M report for {game} reviewed."
+        return f"The L2M report for {game} reviewed this."
+    if d.outcome == "different_violation":
+        return (f"The L2M report for {game} has no {_claim(q)} around {when}, "
+                "but it did review something else then"
+                + (", with other players listed." if d.reason == "other_players" else "."))
+    if d.outcome == "not_reviewed":
         where = f"around {when}" if q.moment.has_clock else "anywhere in it"
-        text = (f"The L2M report for {game} has no {_claim(q)} {where}. "
+        return (f"The L2M report for {game} has no {_claim(q)} {where}. "
                 "That means the play wasn't reviewed. It doesn't mean it didn't happen.")
-    elif d.reason == "before_last_two_minutes":
-        text = (f"{when[0].upper()}{when[1:]} is outside what the L2M report covers. "
+    if d.reason == "before_last_two_minutes":
+        return (f"{when[0].upper()}{when[1:]} is outside what the L2M report covers. "
                 "It only reviews the last two minutes of the 4th quarter and overtime "
                 "in close games.")
-    elif d.reason == "game_has_no_report":
-        text = (f"The NBA didn't publish an L2M report for {game}. Only games that "
+    if d.reason == "game_has_no_report":
+        return (f"The NBA didn't publish an L2M report for {game}. Only games that "
                 "are close in the last two minutes get one, so this play was never "
                 "part of a review.")
-    elif d.reason == "not_published_yet":
-        text = (f"There's no L2M report on file for {game} yet. They usually come out "
+    if d.reason == "not_published_yet":
+        return (f"There's no L2M report on file for {game} yet. They usually come out "
                 "about a day after the game, and only for close games.")
-    else:
-        text = (f"I don't have an L2M report on file for {game}, so I can't say "
-                "whether that play was reviewed.")
+    return (f"I don't have an L2M report on file for {game}, so I can't say "
+            "whether that play was reviewed.")
 
+
+def compose(q: Resolved, d: Decision, primary: str) -> str:
+    """Full answer around `primary`, the description of the rows that answer
+    the question (template or verified LLM wording)."""
+    text = f"{lead(q, d)} {primary}".strip()
     if d.elsewhere:
-        text += f" The report does have this at another point: {_listing(d.elsewhere)}"
-        shown += d.elsewhere
-    if q.assumed_period and shown:
+        text += (" The report does have this at another point: "
+                 + _listing(d.elsewhere))
+    if q.assumed_period and (d.primary or d.elsewhere):
         text += " (You didn't give a quarter, so I looked at the 4th.)"
+    return text
 
-    return ChatAnswer(outcome=d.outcome, reason=d.reason, text=text,
-                      citations=[cite(e, q) for e in shown], game_id=q.game.id)
+
+def render(q: Resolved, d: Decision) -> ChatAnswer:
+    return ChatAnswer(
+        outcome=d.outcome, reason=d.reason, text=compose(q, d, _listing(d.primary)),
+        citations=[cite(e, q.game) for e in d.primary + d.elsewhere],
+        game_id=q.game.id,
+    )

@@ -76,7 +76,7 @@ class OutsideWindow:
 
 # ---------- fuzzy matching ----------
 
-def _similarity(a: str, b: str) -> float:
+def similarity(a: str, b: str) -> float:
     # SequenceMatcher isn't symmetric; take the better direction.
     return max(SequenceMatcher(None, a, b).ratio(), SequenceMatcher(None, b, a).ratio())
 
@@ -90,7 +90,7 @@ def _best(scores: Mapping[int, float]) -> list[int]:
     return [k for k, s in scores.items() if s >= top - FUZZY_MARGIN]
 
 
-def match_teams(text: str) -> list[int]:
+def match_teams(text: str, *, fuzzy: bool = True) -> list[int]:
     """Team ids `text` could mean, best tier only. 'LA' returns both."""
     q = fold(text).removeprefix("the ").strip()
     if not q:
@@ -107,11 +107,11 @@ def match_teams(text: str) -> list[int]:
                    if q.endswith(" " + fold(t.nickname))]
     if by_nickname:
         return by_nickname
-    if len(q) < FUZZY_MIN_LEN:
+    if not fuzzy or len(q) < FUZZY_MIN_LEN:
         return []
     last = q.split()[-1]
     return _best({
-        tid: max(_similarity(w, n) for n in ns if len(n) >= FUZZY_MIN_LEN
+        tid: max(similarity(w, n) for n in ns if len(n) >= FUZZY_MIN_LEN
                  for w in {q, last})
         for tid, ns in names.items()
     })
@@ -148,9 +148,9 @@ def match_players(
     def score(name: str) -> float:
         parts = name.split()
         if " " in q:
-            return _similarity(q, name)
+            return similarity(q, name)
         whole = [" ".join(parts[1:]), *parts]
-        return max((_similarity(q, p) for p in whole if len(p) >= FUZZY_MIN_LEN),
+        return max((similarity(q, p) for p in whole if len(p) >= FUZZY_MIN_LEN),
                    default=0.0)
 
     return _best({pid: score(n) for pid, n in names.items()})
@@ -159,7 +159,9 @@ def match_players(
 _PHRASES = {fold(p): f for f in CALL_FAMILIES for p in f.phrases}
 
 
-def match_call_type(text: str | None) -> tuple[CallFamily | None, bool]:
+def match_call_type(
+    text: str | None, *, fuzzy: bool = True,
+) -> tuple[CallFamily | None, bool]:
     """(family, understood). (None, True): no specific violation was named."""
     if not text or not fold(text):
         return None, True
@@ -174,9 +176,9 @@ def match_call_type(text: str | None) -> tuple[CallFamily | None, bool]:
     contained = [p for p in _PHRASES if f" {p} " in f" {q} "]
     if contained:
         return _PHRASES[max(contained, key=len)], True
-    if len(q) >= FUZZY_MIN_LEN:
+    if fuzzy and len(q) >= FUZZY_MIN_LEN:
         scored = sorted(
-            ((_similarity(q, p), p) for p in _PHRASES if len(p) >= FUZZY_MIN_LEN),
+            ((similarity(q, p), p) for p in _PHRASES if len(p) >= FUZZY_MIN_LEN),
             reverse=True,
         )
         if scored and scored[0][0] >= FUZZY_MIN:
@@ -186,7 +188,7 @@ def match_call_type(text: str | None) -> tuple[CallFamily | None, bool]:
 
 # ---------- database lookups ----------
 
-def _find_games(
+def find_games(
     session: Session,
     *,
     dates: list[datetime.date] | None = None,
@@ -226,7 +228,7 @@ def _find_games(
     return [GameRef(*row) for row in session.execute(stmt).all()]
 
 
-def _players_in(session: Session, game_ids: list[str] | None) -> dict[int, str]:
+def players_in(session: Session, game_ids: list[str] | None) -> dict[int, str]:
     stmt = select(Player.id, Player.name)
     if game_ids is not None:
         stmt = stmt.where(Player.id.in_(
@@ -319,14 +321,14 @@ def resolve(
                        f"I couldn't work out a date from “{query.game_date}”. "
                        "What day was the game?")
     if choices.game_id is not None:
-        games = _find_games(session, game_id=choices.game_id)
+        games = find_games(session, game_id=choices.game_id)
         scoped = True
     else:
         scoped = bool(groups) or dates is not None
         if not scoped and not query.player and choices.player_id is None:
             return Clarify("missing_game", "Which game was this? "
                                            "Give me the teams and the date.")
-        games = _find_games(session, dates=dates, team_groups=groups)
+        games = find_games(session, dates=dates, team_groups=groups)
     if not games:
         return Clarify(
             "no_matching_game",
@@ -340,7 +342,7 @@ def resolve(
     pids: list[int] | None = None
     pool: dict[int, str] = {}
     if choices.player_id is not None or query.player:
-        pool = _players_in(session, [g.id for g in games] if scoped else None)
+        pool = players_in(session, [g.id for g in games] if scoped else None)
         if choices.player_id is not None:
             pids = [choices.player_id] if choices.player_id in pool else []
         else:
@@ -348,7 +350,7 @@ def resolve(
             # Only treat the name as a typo if nobody in the league has it.
             # Otherwise "Tatum" in a game he didn't play becomes "Batum".
             if not pids and not (scoped and match_players(
-                    query.player, _players_in(session, None), fuzzy=False)):
+                    query.player, players_in(session, None), fuzzy=False)):
                 pids = match_players(query.player, pool)
         if not pids:
             where = (f"in {games[0].label} on {_day(games[0].date)}"
@@ -357,7 +359,7 @@ def resolve(
                            f"I couldn't find “{query.player or 'that player'}” {where}. "
                            "Can you check the player, teams and date?")
         with_player = {
-            g.id for g in _find_games(session, dates=dates, team_groups=groups,
+            g.id for g in find_games(session, dates=dates, team_groups=groups,
                                       player_ids=pids, game_id=choices.game_id)
         }
         games = [g for g in games if g.id in with_player]
@@ -370,7 +372,7 @@ def resolve(
     game = games[0]
 
     if pids and len(pids) > 1:
-        in_game = _players_in(session, [game.id])
+        in_game = players_in(session, [game.id])
         pids = [p for p in pids if p in in_game]
         if len(pids) > 1:
             return _ask_player(query.player or "", pids, in_game)
@@ -396,7 +398,7 @@ def resolve(
         moment = Moment(4, moment.seconds, moment.span)
         assumed = True
 
-    roster = _players_in(session, [game.id])
+    roster = players_in(session, [game.id])
     pid = pids[0] if pids else None
     return Resolved(
         game=game, moment=moment, player_id=pid,

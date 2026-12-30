@@ -63,6 +63,9 @@ class LimitPolicy:
 LOGIN_IP_POLICY = LimitPolicy("login_ip", max_attempts=5, window_seconds=15 * 60)
 LOGIN_EMAIL_POLICY = LimitPolicy("login_email", max_attempts=5, window_seconds=15 * 60)
 SIGNUP_IP_POLICY = LimitPolicy("signup_ip", max_attempts=10, window_seconds=60 * 60)
+# /chat is public and every message costs LLM time or quota.
+CHAT_BURST_POLICY = LimitPolicy("chat_burst", max_attempts=10, window_seconds=60)
+CHAT_IP_POLICY = LimitPolicy("chat_ip", max_attempts=60, window_seconds=24 * 60 * 60)
 
 
 # ---- backing store ----
@@ -193,6 +196,29 @@ def record_signup_attempt(request: Request) -> None:
     login, signups are rare enough that successes should count too (so a
     script creating many accounts gets throttled)."""
     _store.record_failure(SIGNUP_IP_POLICY, client_ip(request))
+
+
+def enforce_chat(request: Request) -> None:
+    """Per-IP burst and daily caps, plus one daily ceiling shared by everyone
+    (settings.chat_daily_limit) so a crowd can't drain the LLM quota either.
+    Checks and records in one step: every accepted message counts."""
+    from app.config import settings
+
+    ip = client_ip(request)
+    everyone = LimitPolicy("chat_all", settings.chat_daily_limit, 24 * 60 * 60)
+    limits = ((CHAT_BURST_POLICY, ip), (CHAT_IP_POLICY, ip), (everyone, "all"))
+    for policy, key in limits:
+        allowed, retry = _store.check(policy, key)
+        if not allowed:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail=("too many messages; wait a minute and try again"
+                        if policy is CHAT_BURST_POLICY
+                        else "RefereeAI has reached its limit for today"),
+                headers={"Retry-After": str(retry)},
+            )
+    for policy, key in limits:
+        _store.record_failure(policy, key)
 
 
 # ---- test-only inspection ----
