@@ -124,7 +124,7 @@
   {
    "id": "exact_match-07",
    "category": "exact_match",
-   "message": "did porter jr foul ant on the shot at 1:45 in the 4th, clippers wolves nov 29",
+   "message": "was there a shooting foul by porter jr on ant at 1:45 in the 4th, clippers wolves nov 29",
    "today": "2024-12-03",
    "query": {
     "player": "porter jr",
@@ -561,7 +561,7 @@
   {
    "id": "different_violation-09",
    "category": "different_violation",
-   "message": "white travel in the last 2 minutes vs nyk last night",
+   "message": "derrick white travel in the last 2 minutes vs nyk last night",
    "today": "2024-12-03",
    "query": {
     "player": "derrick white",

@@ -28,7 +28,7 @@ def seeded():
 
 @pytest.mark.parametrize("case", load_cases(), ids=lambda c: c["id"])
 def test_eval_case(seeded, case):
-    _, problems = run_case(seeded, case)
+    _, problems, _ = run_case(seeded, case)
     assert not problems, problems
 
 
