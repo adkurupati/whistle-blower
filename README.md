@@ -49,7 +49,7 @@ Data sources: NBA Last Two Minute Reports, `nba_api` (box scores, officiating as
 - [x] Phase 6 — YouTube ingestion + PyTorch triage classifier (PR-AUC 0.924)
 - [ ] Phase 7 — AI Verdict engine (RAG + Ollama, validated against L2M)
 - [ ] Phase 8 — RAG explainer
-- [ ] Phase 9 — Agent/MCP chat interface
+- [ ] Phase 9 — Agent/MCP chat interface (in progress: RefereeAI, grounded Q&A over L2M reports)
 - [ ] Phase 10 — Docker + AWS deployment
 - [ ] (later) Live push notifications
 - [ ] (later, exploratory) CV-based call detection
@@ -63,7 +63,8 @@ cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env        # fill in DATABASE_URL, JWT_SECRET
-alembic upgrade head        # create/update schema
+alembic upgrade head        # create/update schema (needs the pgvector image from docker-compose)
+python scripts/embed_l2m_calls.py   # optional: embeddings for RefereeAI
 uvicorn app.main:app --reload
 ```
 

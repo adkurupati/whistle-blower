@@ -29,7 +29,7 @@ A dashboard-first platform tracking NBA referee accuracy and controversy. Every 
 | Data fetching | TanStack Query (React Query) | Caching, loading/error states, retry logic (with 404s explicitly excluded from retry) — standard pattern for a multi-page app pulling from a REST API |
 | Routing | React Router | Standard choice, no real alternative considered |
 | Primary DB | PostgreSQL | Relational data (games, refs, votes, followed teams) with real join-heavy queries (player-under-ref stats) |
-| Vector DB | Qdrant (self-hosted, Docker) | RAG explainer, still free and standalone |
+| Vector DB | Qdrant (self-hosted, Docker) for `social_discussion`; **pgvector for RefereeAI** (2026-12) | Qdrant: RAG explainer, still free and standalone. pgvector: Qdrant isn't in the production stack, and L2M retrieval is always filtered to one game (~17 rows), so an extension to the existing database beats another service |
 | LLM | Ollama, local (qwen2.5:3b-instruct-q4_K_M, installed 2026-10-06; `app/llm/ollama_client.py`) | AI Verdict synthesis + RAG explainer + agent chat, zero recurring cost. Dev machine is an M2 with 8 GB RAM, which caps this at ~3B-class models (7-8B swaps alongside Docker) and means prompts must stay small. A 3B model is a real quality ceiling for nuanced verdicts: treat first results as a pipeline test and compare against a larger model before trusting verdict quality |
 | ML (near-term) | PyTorch | Lightweight controversy/sentiment classifier trained on fan discussion text — real, available data, no CV-style data scarcity problem. Source TBD (see Fan Discussion Sourcing) — Reddit's own ToS complicates using its text for ML training specifically, so this row is deliberately source-agnostic |
 | Agent tooling | MCP | Tool server(s) over the structured officiating dataset — lower risk than the fantasy version since queries map to defined DB lookups, not open-ended reasoning |
@@ -106,7 +106,9 @@ l2m_calls          id, game_id, period, pc_time (game clock at call),
                    stored table),
                    pos_team_id, team_id_in_favor(nullable),
                    nba_comment (freeform explanation text -- used for AI Verdict
-                   validation and UI display), video_link_id(nullable)
+                   validation and UI display), video_link_id(nullable),
+                   seconds_remaining (pc_time as a number, added 2026-12, so a clock
+                   window is a range query)
                    -- NO ref_id column. Officials are not present in the L2M source at
                    -- all -- confirmed via live fetch. A specific call cannot be
                    -- attributed to one of the 3-4 crew members from this data. Official
@@ -122,6 +124,13 @@ l2m_calls          id, game_id, period, pc_time (game clock at call),
                    -- the whole premise that the Official Score is objective. That signal
                    -- is still worth capturing -- see ai_verdicts.mentioned_referee_id
                    -- below -- just correctly labeled as inference, not fact.)
+
+l2m_checks         game_id (PK), last_checked_at, outcome (report / no_report)
+                   -- added 2026-12. "No l2m_reports row" alone can't say whether the
+                   -- NBA had no report or we never asked. Games ingested before this
+                   -- table existed have no row, i.e. "unknown", not "no report".
+l2m_call_embeddings  l2m_call_id (PK, ON DELETE CASCADE), embedding vector(384), model_name
+                   -- derived; rebuilt by scripts/embed_l2m_calls.py. No ANN index.
 
 -- Community layer
 ref_votes          id, user_id, referee_id, game_id, rating_value, created_at
@@ -408,6 +417,28 @@ Idea: let a flagged play be graded by "referee personas" from different rule era
 ## Agent + MCP
 
 Tool server(s) over the structured dataset — natural-language queries like "which ref has the worst record against the Warriors" or "show me the most disputed calls this month." Lower technical risk than an open-ended agent, since these queries map cleanly onto defined SQL lookups rather than requiring the agent to reason about ambiguous, unstructured requests.
+
+## RefereeAI (chat over L2M data, a narrow slice of Phase 9)
+
+A user asks about one moment ("did tatum travel with like 1:10 left in the 4th vs the knicks last night?") and gets an answer built only from L2M rows, with those rows cited. No MCP and no open-ended agent.
+
+**Core decision: code decides, the LLM only reads and writes.** The Phase 7 faithfulness audit found 1 of 5 LLM verdicts fully supported, so here the model never chooses the verdict. Pipeline (`backend/app/chat/`):
+
+1. *Extract* (LLM, not built yet): message to a strict `ParsedQuery` of plain text fields
+2. *Resolve* (`resolve.py`): fuzzy-match teams, players, call types, dates and clock to canonical ids. More than one plausible match, or something missing, returns a clarifying question. Nothing is guessed
+3. *Retrieve* (`retrieve.py`): SQL for every reviewed play within +/-15 s (`CHAT_WINDOW_SECONDS`), then nearest comments by embedding within the same game. Embedding hits are supporting context and never decide the outcome, because "nearest" always returns something
+4. *Classify* (`classify.py`): `exact_match`, `different_violation`, `not_reviewed`, `outside_coverage`, `report_unavailable` or `needs_clarification`
+5. *Answer* (`answer.py`): a template filled from the rows. LLM wording will sit on top and be checked against the rows, with this template as the fallback
+
+**Status (2026-12-29)**: steps 2-5 built and tested. Not built: LLM extraction and wording, `POST /chat`, rate limiting, query logging, `GET /games/{id}/l2m`, frontend.
+
+**LLM**: Ollama stays the default (zero cost). A free Gemini key is the planned second provider behind the same interface.
+
+**Source quirks this had to handle**: overtime is `Q5`/`Q6`, not `OT1`. The feed replaces every non-ASCII character with `?` ("Jakob P?ltl"), so the original exact-name join left those player ids null; `app/l2m_text.py` matches them and `scripts/relink_l2m_players.py` repairs existing rows without changing `l2m_calls.id`. A carry is `Turnover: Palming`. `l2m_calls.id` changes if a report is re-ingested, so old citations can go stale.
+
+**Eval** (`scripts/eval_chat.py`, 49 cases): 49/49 on the bundled fixture. This covers resolution, retrieval and classification from hand-written extractions, and the cases were written alongside the rules, so it is a regression suite, not a chatbot accuracy figure. Embedding quality is untested: the tests use a stand-in embedder.
+
+**Known limit**: L2M reports come out about a day after a game, so "last night" questions will often get "not published yet".
 
 ## Personalization / Notifications
 
