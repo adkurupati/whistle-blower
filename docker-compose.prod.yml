@@ -56,6 +56,13 @@ services:
       # Same-origin via nginx — no CORS needed. [] disables the middleware.
       CORS_ALLOW_ORIGINS: "[]"
       TZ: America/Los_Angeles
+      # RefereeAI. There's no Ollama in this stack, so it needs Gemini; with
+      # no key, /chat returns 503 and everything else works.
+      LLM_PROVIDER: gemini
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Two calls have to fit in nginx's 30s proxy_read_timeout.
+      LLM_TIMEOUT_SECONDS: "12"
+      CHAT_DAILY_LIMIT: ${CHAT_DAILY_LIMIT:-240}
     # ONE uvicorn worker. The in-process rate limiter (app/rate_limit.py)
     # stores state in a per-process dict; bumping workers would silently
     # multiply the published limit. If this ever needs more than one

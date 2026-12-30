@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,7 +29,26 @@ class Settings(BaseSettings):
     # for the 8 GB M2 target: ~2.5 GB resident, strong JSON-mode compliance.
     ollama_model: str = "qwen2.5:3b-instruct-q4_K_M"
 
-    # RefereeAI: how far from the clock the user gave we still look, in seconds.
+    # Which LLM answers chat questions; see app/llm/base.py.
+    llm_provider: Literal["ollama", "gemini"] = "ollama"
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
+    # Per call. nginx gives up on the whole request at 30s, so keep this at
+    # 12 or less behind it; local Ollama needs longer on a cold start.
+    llm_timeout_seconds: int = 60
+    # For cost logging only. 0 is right for Ollama and Gemini's free tier.
+    llm_input_usd_per_mtok: float = 0.0
+    llm_output_usd_per_mtok: float = 0.0
+
+    # RefereeAI. False skips the second LLM call and always uses the template
+    # wording: same facts, about half the wait.
+    chat_llm_wording: bool = True
+    # Related-play suggestions. False avoids loading the embedding model.
+    chat_use_embeddings: bool = True
+    # Ceiling on chat messages per day across all users. Each costs up to two
+    # LLM calls, and Gemini's free tier allowed about 500 a day in Dec 2026.
+    chat_daily_limit: int = 240
+    # How far from the clock the user gave we still look, in seconds.
     chat_window_seconds: float = 15.0
     # Must stay 384-dim to match l2m_call_embeddings.embedding.
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"

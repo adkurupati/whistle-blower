@@ -2,7 +2,7 @@
 # Everything here is imported by `app.main`, `scripts/daily_ingest.py`, their
 # transitive deps, or the test suite. Audited 2026-10-06: with just this file
 # installed, `import app.main` succeeds and no app.ml / app.retrieval /
-# app.verdict / app.llm modules are pulled in. ML/vector deps (torch,
+# app.verdict modules are pulled in (app.llm is, for /chat; it's plain urllib). ML/vector deps (torch,
 # sentence-transformers, qdrant-client) live in requirements-ml.txt so the
 # production image stays small — those features are shelved; see spec Phase 7
 # status.
