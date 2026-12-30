@@ -1,0 +1,992 @@
+{
+ "_about": "RefereeAI eval. 'query' is the gold extraction of 'message', so these test everything except the LLM. 'calls' lists every row that must be cited, and no others, as 'game_id period pc_time'. 'fixture_only' cases rely on synthetic games and are skipped with --live.",
+ "cases": [
+  {
+   "id": "exact_match-01",
+   "category": "exact_match",
+   "message": "did tatum travel at the end of ot vs the raptors nov 16?",
+   "today": "2024-12-03",
+   "query": {
+    "player": "tatum",
+    "opponent": "raptors",
+    "game_date": "nov 16",
+    "period": "ot",
+    "game_clock": "end of ot",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400230 Q5 00:03.4"
+    ]
+   }
+  },
+  {
+   "id": "exact_match-02",
+   "category": "exact_match",
+   "message": "JT walked with 3 seconds left in overtime against toronto on 11/16/24 right",
+   "today": "2026-12-29",
+   "query": {
+    "player": "JT",
+    "opponent": "toronto",
+    "game_date": "11/16/24",
+    "period": "overtime",
+    "game_clock": "3 seconds left",
+    "call_type": "walked"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400230 Q5 00:03.4"
+    ]
+   }
+  },
+  {
+   "id": "exact_match-03",
+   "category": "exact_match",
+   "message": "was poeltl in the paint too long vs boston 11/16/24, like 25 secs left in the 4th",
+   "today": "2026-12-29",
+   "query": {
+    "player": "poltl",
+    "opponent": "boston",
+    "game_date": "11/16/24",
+    "period": "4th",
+    "game_clock": "25 secs left",
+    "call_type": "3 seconds"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400230 Q4 00:26.5"
+    ]
+   }
+  },
+  {
+   "id": "exact_match-04",
+   "category": "exact_match",
+   "message": "rj barret travelling vs sacremento nov 6 2024 w 17 seconds left in the 4th",
+   "today": "2026-12-29",
+   "query": {
+    "player": "rj barret",
+    "opponent": "sacremento",
+    "game_date": "nov 6 2024",
+    "period": "4th",
+    "game_clock": "17 seconds left",
+    "call_type": "travelling"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400143 Q4 00:17.3"
+    ]
+   }
+  },
+  {
+   "id": "exact_match-05",
+   "category": "exact_match",
+   "message": "brandon miller travel vs hawks 2024-11-30 0:20 4th",
+   "today": "2024-12-03",
+   "query": {
+    "player": "brandon miller",
+    "opponent": "hawks",
+    "game_date": "2024-11-30",
+    "period": "4th",
+    "game_clock": "0:20",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400300 Q4 00:17.7"
+    ]
+   }
+  },
+  {
+   "id": "exact_match-06",
+   "category": "exact_match",
+   "message": "did terrance mann carry it against the dubs nov 18, about a minute left in the 4th",
+   "today": "2024-12-03",
+   "query": {
+    "player": "terrance mann",
+    "opponent": "dubs",
+    "game_date": "nov 18",
+    "period": "4th",
+    "game_clock": "a minute left",
+    "call_type": "carry"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400251 Q4 01:02.7"
+    ]
+   }
+  },
+  {
+   "id": "exact_match-07",
+   "category": "exact_match",
+   "message": "did porter jr foul ant on the shot at 1:45 in the 4th, clippers wolves nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "player": "porter jr",
+    "team": "clippers",
+    "opponent": "wolves",
+    "game_date": "nov 29",
+    "period": "4th",
+    "game_clock": "1:45",
+    "call_type": "shooting foul"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400044 Q4 01:45.8"
+    ]
+   }
+  },
+  {
+   "id": "exact_match-08",
+   "category": "exact_match",
+   "message": "was harden fouled on that 3 with 55 seconds left 4th q against minnesota on friday",
+   "today": "2024-12-03",
+   "query": {
+    "player": "harden",
+    "opponent": "minnesota",
+    "game_date": "friday",
+    "period": "4th q",
+    "game_clock": "55 seconds left",
+    "call_type": "fouled"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400044 Q4 00:55.6"
+    ]
+   }
+  },
+  {
+   "id": "exact_match-09",
+   "category": "exact_match",
+   "message": "what did the L2M say about the play at 1:16 in the 4th of clippers timberwolves 11/29",
+   "today": "2024-12-03",
+   "query": {
+    "team": "clippers",
+    "opponent": "timberwolves",
+    "game_date": "11/29",
+    "period": "4th",
+    "game_clock": "1:16"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400044 Q4 01:16",
+     "0022400044 Q4 01:14.9",
+     "0022400044 Q4 01:09.3",
+     "0022400044 Q4 01:29.0",
+     "0022400044 Q4 01:31"
+    ],
+    "reason": "reviewed_in_window"
+   }
+  },
+  {
+   "id": "exact_match-10",
+   "category": "exact_match",
+   "message": "bam 3 in the key in OT vs pistons nov 12 2024, 43 seconds left",
+   "today": "2024-12-03",
+   "query": {
+    "player": "bam",
+    "opponent": "pistons",
+    "game_date": "nov 12 2024",
+    "period": "OT",
+    "game_clock": "43 seconds left",
+    "call_type": "3 in the key"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400002 Q5 00:43.0"
+    ]
+   }
+  },
+  {
+   "id": "exact_match-11",
+   "category": "exact_match",
+   "message": "rozier stepped out of bounds in overtime vs detroit 11/12/24 28 sec",
+   "today": "2024-12-03",
+   "query": {
+    "player": "rozier",
+    "opponent": "detroit",
+    "game_date": "11/12/24",
+    "period": "overtime",
+    "game_clock": "28 sec",
+    "call_type": "stepped out of bounds"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400002 Q5 00:28.0"
+    ]
+   }
+  },
+  {
+   "id": "exact_match-12",
+   "category": "exact_match",
+   "message": "did jokic push off with 55 secs left in the 4th vs okc nov 20",
+   "today": "2024-12-03",
+   "query": {
+    "player": "jokic",
+    "opponent": "okc",
+    "game_date": "nov 20",
+    "period": "4th",
+    "game_clock": "55 secs left",
+    "call_type": "push off"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022499007 Q4 00:55.0"
+    ]
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "exact_match-13",
+   "category": "exact_match",
+   "message": "did tatum travel at all vs the knicks last night?",
+   "today": "2024-12-03",
+   "query": {
+    "player": "tatum",
+    "opponent": "knicks",
+    "game_date": "last night",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022499001 Q4 00:41.0"
+    ]
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "different_violation-01",
+   "category": "different_violation",
+   "message": "did tatum travel with like 1:10 left in the 4th vs the knicks last night?",
+   "today": "2024-12-03",
+   "query": {
+    "player": "tatum",
+    "opponent": "knicks",
+    "game_date": "last night",
+    "period": "4th",
+    "game_clock": "1:10 left",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "different_violation",
+    "calls": [
+     "0022499001 Q4 01:08.0",
+     "0022499001 Q4 00:41.0"
+    ],
+    "reason": "same_player"
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "different_violation-02",
+   "category": "different_violation",
+   "message": "jalen brunson traveled 30 seconds left in the 4th vs boston last night",
+   "today": "2024-12-03",
+   "query": {
+    "player": "jalen brunson",
+    "opponent": "boston",
+    "game_date": "last night",
+    "period": "4th",
+    "game_clock": "30 seconds left",
+    "call_type": "traveled"
+   },
+   "expect": {
+    "outcome": "different_violation",
+    "calls": [
+     "0022499001 Q4 00:30.0"
+    ],
+    "reason": "same_player"
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "different_violation-03",
+   "category": "different_violation",
+   "message": "did ant travel at 1:45 left 4th vs the clippers nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "player": "ant",
+    "opponent": "clippers",
+    "game_date": "nov 29",
+    "period": "4th",
+    "game_clock": "1:45 left",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "different_violation",
+    "calls": [
+     "0022400044 Q4 01:45.8",
+     "0022400044 Q4 01:51.2"
+    ],
+    "reason": "same_player"
+   }
+  },
+  {
+   "id": "different_violation-04",
+   "category": "different_violation",
+   "message": "gobert goaltend 54 secs left 4th vs LAC nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "player": "gobert",
+    "opponent": "LAC",
+    "game_date": "nov 29",
+    "period": "4th",
+    "game_clock": "54 secs left",
+    "call_type": "goaltend"
+   },
+   "expect": {
+    "outcome": "different_violation",
+    "calls": [
+     "0022400044 Q4 00:53.7"
+    ],
+    "reason": "same_player"
+   }
+  },
+  {
+   "id": "different_violation-05",
+   "category": "different_violation",
+   "message": "highsmith double dribble 1:52 4th q vs detroit nov 12",
+   "today": "2024-12-03",
+   "query": {
+    "player": "highsmith",
+    "opponent": "detroit",
+    "game_date": "nov 12",
+    "period": "4th q",
+    "game_clock": "1:52",
+    "call_type": "double dribble"
+   },
+   "expect": {
+    "outcome": "different_violation",
+    "calls": [
+     "0022400002 Q4 01:52.0"
+    ],
+    "reason": "same_player"
+   }
+  },
+  {
+   "id": "different_violation-06",
+   "category": "different_violation",
+   "message": "did cade travel in ot with 20 seconds left vs miami nov 12 2024",
+   "today": "2024-12-03",
+   "query": {
+    "player": "cade",
+    "opponent": "miami",
+    "game_date": "nov 12 2024",
+    "period": "ot",
+    "game_clock": "20 seconds left",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "different_violation",
+    "calls": [
+     "0022400002 Q5 00:20.0",
+     "0022400002 Q5 00:17.0"
+    ],
+    "reason": "same_player"
+   }
+  },
+  {
+   "id": "different_violation-07",
+   "category": "different_violation",
+   "message": "randle travel at 1:30 4th vs clippers nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "player": "randle",
+    "opponent": "clippers",
+    "game_date": "nov 29",
+    "period": "4th",
+    "game_clock": "1:30",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "different_violation",
+    "calls": [
+     "0022400044 Q4 01:31",
+     "0022400044 Q4 01:29.0",
+     "0022400044 Q4 01:35",
+     "0022400044 Q4 01:16"
+    ],
+    "reason": "other_players"
+   }
+  },
+  {
+   "id": "different_violation-08",
+   "category": "different_violation",
+   "message": "was there a backcourt violation around 32 seconds left in the 4th, clippers wolves nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "team": "clippers",
+    "opponent": "wolves",
+    "game_date": "nov 29",
+    "period": "4th",
+    "game_clock": "32 seconds left",
+    "call_type": "backcourt violation"
+   },
+   "expect": {
+    "outcome": "different_violation",
+    "calls": [
+     "0022400044 Q4 00:32.7",
+     "0022400044 Q4 00:30.1",
+     "0022400044 Q4 00:36",
+     "0022400044 Q4 00:27.6"
+    ],
+    "reason": "same_moment"
+   }
+  },
+  {
+   "id": "not_reviewed-01",
+   "category": "not_reviewed",
+   "message": "tyler herro travel 45 seconds left in the 4th vs pistons nov 12",
+   "today": "2024-12-03",
+   "query": {
+    "player": "tyler herro",
+    "opponent": "pistons",
+    "game_date": "nov 12",
+    "period": "4th",
+    "game_clock": "45 seconds left",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "not_reviewed",
+    "calls": [],
+    "reason": "nothing_in_window"
+   }
+  },
+  {
+   "id": "not_reviewed-02",
+   "category": "not_reviewed",
+   "message": "cunningham foul with 50 secs left in regulation vs heat nov 12",
+   "today": "2024-12-03",
+   "query": {
+    "player": "cunningham",
+    "opponent": "heat",
+    "game_date": "nov 12",
+    "period": "regulation",
+    "game_clock": "50 secs left",
+    "call_type": "foul"
+   },
+   "expect": {
+    "outcome": "not_reviewed",
+    "calls": [
+     "0022400002 Q4 01:36.0",
+     "0022400002 Q5 00:17.0",
+     "0022400002 Q5 00:20.0"
+    ],
+    "reason": "nothing_in_window"
+   }
+  },
+  {
+   "id": "not_reviewed-03",
+   "category": "not_reviewed",
+   "message": "did julius randle carry at any point vs the clips nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "player": "julius randle",
+    "opponent": "clips",
+    "game_date": "nov 29",
+    "call_type": "carry"
+   },
+   "expect": {
+    "outcome": "not_reviewed",
+    "calls": [],
+    "reason": "claim_not_in_report"
+   }
+  },
+  {
+   "id": "not_reviewed-04",
+   "category": "not_reviewed",
+   "message": "was there a flagrant in heat pistons nov 12 2024?",
+   "today": "2024-12-03",
+   "query": {
+    "team": "heat",
+    "opponent": "pistons",
+    "game_date": "nov 12 2024",
+    "call_type": "flagrant"
+   },
+   "expect": {
+    "outcome": "not_reviewed",
+    "calls": [],
+    "reason": "claim_not_in_report"
+   }
+  },
+  {
+   "id": "not_reviewed-05",
+   "category": "not_reviewed",
+   "message": "cade moving screen 48 seconds left 4th vs miami nov 12",
+   "today": "2024-12-03",
+   "query": {
+    "player": "cade",
+    "opponent": "miami",
+    "game_date": "nov 12",
+    "period": "4th",
+    "game_clock": "48 seconds left",
+    "call_type": "moving screen"
+   },
+   "expect": {
+    "outcome": "not_reviewed",
+    "calls": []
+   }
+  },
+  {
+   "id": "not_reviewed-06",
+   "category": "not_reviewed",
+   "message": "duncan robinson travel at 0:45 4th vs detroit nov 12",
+   "today": "2024-12-03",
+   "query": {
+    "player": "duncan robinson",
+    "opponent": "detroit",
+    "game_date": "nov 12",
+    "period": "4th",
+    "game_clock": "0:45",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "not_reviewed",
+    "calls": [],
+    "reason": "nothing_in_window"
+   }
+  },
+  {
+   "id": "different_violation-09",
+   "category": "different_violation",
+   "message": "white travel in the last 2 minutes vs nyk last night",
+   "today": "2024-12-03",
+   "query": {
+    "player": "derrick white",
+    "opponent": "nyk",
+    "game_date": "last night",
+    "period": "4th",
+    "game_clock": "last 2 minutes",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "different_violation",
+    "calls": [
+     "0022499001 Q4 00:12.0"
+    ]
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "outside_coverage-01",
+   "category": "outside_coverage",
+   "message": "did lebron travel in the 2nd quarter last night",
+   "today": "2024-12-03",
+   "query": {
+    "player": "lebron",
+    "game_date": "last night",
+    "period": "2nd quarter",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "outside_coverage",
+    "calls": [],
+    "reason": "before_fourth_quarter"
+   }
+  },
+  {
+   "id": "outside_coverage-02",
+   "category": "outside_coverage",
+   "message": "harden push off at 5:30 in the 3rd vs wolves nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "player": "harden",
+    "opponent": "wolves",
+    "game_date": "nov 29",
+    "period": "3rd",
+    "game_clock": "5:30",
+    "call_type": "push off"
+   },
+   "expect": {
+    "outcome": "outside_coverage",
+    "calls": [],
+    "reason": "before_fourth_quarter"
+   }
+  },
+  {
+   "id": "outside_coverage-03",
+   "category": "outside_coverage",
+   "message": "gobert foul with 6 minutes left in the 4th vs clippers nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "player": "gobert",
+    "opponent": "clippers",
+    "game_date": "nov 29",
+    "period": "4th",
+    "game_clock": "6 minutes left",
+    "call_type": "foul"
+   },
+   "expect": {
+    "outcome": "outside_coverage",
+    "calls": [],
+    "reason": "before_last_two_minutes"
+   }
+  },
+  {
+   "id": "outside_coverage-04",
+   "category": "outside_coverage",
+   "message": "bam travel 3:40 left in ot at detroit nov 12 2024",
+   "today": "2024-12-03",
+   "query": {
+    "player": "bam",
+    "opponent": "detroit",
+    "game_date": "nov 12 2024",
+    "period": "ot",
+    "game_clock": "3:40 left",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "outside_coverage",
+    "calls": [],
+    "reason": "before_last_two_minutes"
+   }
+  },
+  {
+   "id": "outside_coverage-05",
+   "category": "outside_coverage",
+   "message": "mitchell travel with 30 seconds left 4th vs celtics dec 1",
+   "today": "2024-12-04",
+   "query": {
+    "player": "mitchell",
+    "opponent": "celtics",
+    "game_date": "dec 1",
+    "period": "4th",
+    "game_clock": "30 seconds left",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "outside_coverage",
+    "calls": [],
+    "reason": "game_has_no_report"
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "outside_coverage-06",
+   "category": "outside_coverage",
+   "message": "ant travelled 4:10 left 4th quarter clippers nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "player": "ant",
+    "opponent": "clippers",
+    "game_date": "nov 29",
+    "period": "4th quarter",
+    "game_clock": "4:10 left",
+    "call_type": "travelled"
+   },
+   "expect": {
+    "outcome": "outside_coverage",
+    "calls": [],
+    "reason": "before_last_two_minutes"
+   }
+  },
+  {
+   "id": "report_unavailable-01",
+   "category": "report_unavailable",
+   "message": "did lebron travel with 20 seconds left in the 4th vs the suns last night",
+   "today": "2024-12-03",
+   "query": {
+    "player": "lebron",
+    "opponent": "suns",
+    "game_date": "last night",
+    "period": "4th",
+    "game_clock": "20 seconds left",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "report_unavailable",
+    "calls": [],
+    "reason": "not_published_yet"
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "report_unavailable-02",
+   "category": "report_unavailable",
+   "message": "jamal murray carry 0:40 4th vs thunder nov 25",
+   "today": "2024-12-03",
+   "query": {
+    "player": "jamal murray",
+    "opponent": "thunder",
+    "game_date": "nov 25",
+    "period": "4th",
+    "game_clock": "0:40",
+    "call_type": "carry"
+   },
+   "expect": {
+    "outcome": "report_unavailable",
+    "calls": [],
+    "reason": "not_on_file"
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "report_unavailable-03",
+   "category": "report_unavailable",
+   "message": "kd foul 1:00 left 4th vs lakers monday",
+   "today": "2024-12-03",
+   "query": {
+    "player": "kd",
+    "opponent": "lakers",
+    "game_date": "monday",
+    "period": "4th",
+    "game_clock": "1:00 left",
+    "call_type": "foul"
+   },
+   "expect": {
+    "outcome": "report_unavailable",
+    "calls": [],
+    "reason": "not_published_yet"
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "needs_clarification-01",
+   "category": "needs_clarification",
+   "message": "did tatum travel vs the knicks at 1:10 in the 4th",
+   "today": "2024-12-03",
+   "query": {
+    "player": "tatum",
+    "opponent": "knicks",
+    "period": "4th",
+    "game_clock": "1:10",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "needs_clarification",
+    "calls": [],
+    "reason": "ambiguous_game",
+    "options": 2
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "needs_clarification-02",
+   "category": "needs_clarification",
+   "message": "did ivey foul herro with 3 seconds left vs the heat nov 12",
+   "today": "2024-12-03",
+   "query": {
+    "player": "ivey",
+    "opponent": "heat",
+    "game_date": "nov 12",
+    "game_clock": "3 seconds left",
+    "call_type": "foul"
+   },
+   "expect": {
+    "outcome": "needs_clarification",
+    "calls": [],
+    "reason": "ambiguous_period",
+    "options": 2
+   }
+  },
+  {
+   "id": "needs_clarification-03",
+   "category": "needs_clarification",
+   "message": "did williams foul murray 20 seconds left 4th vs denver nov 20",
+   "today": "2024-12-03",
+   "query": {
+    "player": "williams",
+    "opponent": "denver",
+    "game_date": "nov 20",
+    "period": "4th",
+    "game_clock": "20 seconds left",
+    "call_type": "foul"
+   },
+   "expect": {
+    "outcome": "needs_clarification",
+    "calls": [],
+    "reason": "ambiguous_player",
+    "options": 2
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "needs_clarification-04",
+   "category": "needs_clarification",
+   "message": "JB fouled at 30 seconds left in the 4th, celtics knicks last night?",
+   "today": "2024-12-03",
+   "query": {
+    "player": "JB",
+    "team": "celtics",
+    "opponent": "knicks",
+    "game_date": "last night",
+    "period": "4th",
+    "game_clock": "30 seconds left",
+    "call_type": "foul"
+   },
+   "expect": {
+    "outcome": "needs_clarification",
+    "calls": [],
+    "reason": "ambiguous_player",
+    "options": 2
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "needs_clarification-05",
+   "category": "needs_clarification",
+   "message": "was that a travel?",
+   "today": "2024-12-03",
+   "query": {
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "needs_clarification",
+    "calls": [],
+    "reason": "missing_game"
+   }
+  },
+  {
+   "id": "needs_clarification-06",
+   "category": "needs_clarification",
+   "message": "what happened in the clippers wolves game nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "team": "clippers",
+    "opponent": "wolves",
+    "game_date": "nov 29"
+   },
+   "expect": {
+    "outcome": "needs_clarification",
+    "calls": [],
+    "reason": "missing_moment"
+   }
+  },
+  {
+   "id": "needs_clarification-07",
+   "category": "needs_clarification",
+   "message": "did tatum travel vs the clippers nov 29 at 1:10 4th",
+   "today": "2024-12-03",
+   "query": {
+    "player": "tatum",
+    "opponent": "clippers",
+    "game_date": "nov 29",
+    "period": "4th",
+    "game_clock": "1:10",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "needs_clarification",
+    "calls": [],
+    "reason": "player_not_in_game"
+   }
+  },
+  {
+   "id": "needs_clarification-08",
+   "category": "needs_clarification",
+   "message": "did gobert zorble at 1:10 4th vs clippers nov 29",
+   "today": "2024-12-03",
+   "query": {
+    "player": "gobert",
+    "opponent": "clippers",
+    "game_date": "nov 29",
+    "period": "4th",
+    "game_clock": "1:10",
+    "call_type": "zorble"
+   },
+   "expect": {
+    "outcome": "needs_clarification",
+    "calls": [],
+    "reason": "unknown_call_type"
+   }
+  },
+  {
+   "id": "needs_clarification-09",
+   "category": "needs_clarification",
+   "message": "celtics knicks oct 14 2024 last minute foul",
+   "today": "2024-12-03",
+   "query": {
+    "team": "celtics",
+    "opponent": "knicks",
+    "game_date": "oct 14 2024",
+    "period": "4th",
+    "game_clock": "last minute",
+    "call_type": "foul"
+   },
+   "expect": {
+    "outcome": "needs_clarification",
+    "calls": [],
+    "reason": "no_matching_game"
+   },
+   "fixture_only": true
+  },
+  {
+   "id": "needs_clarification-10",
+   "category": "needs_clarification",
+   "message": "tatum travel in the game tuesday 1:10 4th vs the flyers",
+   "today": "2024-12-03",
+   "query": {
+    "player": "tatum",
+    "opponent": "flyers",
+    "game_date": "tuesday",
+    "period": "4th",
+    "game_clock": "1:10",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "needs_clarification",
+    "calls": [],
+    "reason": "unknown_team"
+   }
+  },
+  {
+   "id": "exact_match-14",
+   "category": "exact_match",
+   "message": "(picked: Jaden Ivey game, 4th quarter)",
+   "today": "2024-12-03",
+   "query": {
+    "player": "ivey",
+    "opponent": "heat",
+    "game_date": "nov 12",
+    "game_clock": "3 seconds left",
+    "call_type": "foul"
+   },
+   "expect": {
+    "outcome": "exact_match",
+    "calls": [
+     "0022400002 Q4 00:04.0",
+     "0022400002 Q4 00:02.0"
+    ]
+   },
+   "choices": {
+    "period": 4
+   }
+  },
+  {
+   "id": "different_violation-10",
+   "category": "different_violation",
+   "message": "(picked: Dec 2 game)",
+   "today": "2024-12-03",
+   "query": {
+    "player": "tatum",
+    "opponent": "knicks",
+    "period": "4th",
+    "game_clock": "1:10",
+    "call_type": "travel"
+   },
+   "expect": {
+    "outcome": "different_violation",
+    "calls": [
+     "0022499001 Q4 01:08.0",
+     "0022499001 Q4 00:41.0"
+    ]
+   },
+   "choices": {
+    "game_id": "0022499001"
+   },
+   "fixture_only": true
+  }
+ ]
+}
