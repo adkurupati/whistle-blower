@@ -190,7 +190,9 @@ def _step_l2m(
             r.record_failure(f"{gid}:{type(e).__name__}")
             continue
         if result is None:
-            # 403/404 — no L2M coverage (yet, or ever)
+            # 403/404 — no L2M coverage (yet, or ever). Commit keeps the
+            # l2m_checks row that records we asked.
+            session.commit()
             r.skipped += 1
             logger.info(f"[l2m]   {gid} ({gdate}): no L2M (yet)")
         else:

@@ -46,6 +46,7 @@ def main():
             try:
                 result = ingest_l2m(session, gid)
                 if result is None:
+                    session.commit()  # keeps the l2m_checks row
                     no_report += 1
                     outcome = "no L2M"
                 else:

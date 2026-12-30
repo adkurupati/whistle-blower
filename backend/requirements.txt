@@ -19,6 +19,10 @@ python-dotenv>=1.0
 nba_api==1.11.4
 pandas==3.0.5
 
+# RefereeAI retrieval. fastembed runs MiniLM through ONNX, so no torch here.
+pgvector>=0.3
+fastembed>=0.5
+
 # Auth
 passlib[bcrypt]>=1.7.4
 bcrypt<5.0                 # passlib 1.7.4 breaks on bcrypt 5.x
