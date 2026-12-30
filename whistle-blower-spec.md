@@ -434,7 +434,7 @@ A user asks about one moment ("did tatum travel with like 1:10 left in the 4th v
 
 **LLM**: Ollama stays the default (zero cost). A free Gemini key is the planned second provider behind the same interface.
 
-**Source quirks this had to handle**: overtime is `Q5`/`Q6`, not `OT1`. The feed replaces every non-ASCII character with `?` ("Jakob P?ltl"), so the original exact-name join left those player ids null; `app/l2m_text.py` matches them and `scripts/relink_l2m_players.py` repairs existing rows without changing `l2m_calls.id`. A carry is `Turnover: Palming`. `l2m_calls.id` changes if a report is re-ingested, so old citations can go stale.
+**Source quirks this had to handle**: overtime is `Q5`/`Q6`, not `OT1`. The feed drops accents ("Nikola Jokic") or replaces them with `?` ("Dennis Schr?der", "Jakob P?ltl" for nba_api's "Poeltl"), and disagrees on suffixes ("Jimmy Butler" vs "Jimmy Butler III"), so the original exact-name join left 129 player links null in the November 2024 data; `app/l2m_text.py` matches them and `scripts/relink_l2m_players.py` repairs existing rows without changing `l2m_calls.id`. A carry is `Turnover: Palming`. `l2m_calls.id` changes if a report is re-ingested, so old citations can go stale.
 
 **Eval** (`scripts/eval_chat.py`, 49 cases): 49/49 on the bundled fixture. This covers resolution, retrieval and classification from hand-written extractions, and the cases were written alongside the rules, so it is a regression suite, not a chatbot accuracy figure. Embedding quality is untested: the tests use a stand-in embedder.
 

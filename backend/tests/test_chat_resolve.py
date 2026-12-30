@@ -101,10 +101,14 @@ def test_nicknames_point_at_real_players():
 
 
 def test_l2m_lost_accents_still_link():
-    roster = {4: "Nikola Jokić", 16: "Luka Dončić", 20: "Jakob Pöltl"}
-    assert match_player_id("Nikola Joki?", roster) == 4
-    assert match_player_id("Luka Don?i?", roster) == 16
-    assert match_player_id("Jakob P?ltl", roster) == 20
+    # Raw spellings as they appear in the feed, names as nba_api has them.
+    roster = {4: "Nikola Jokić", 16: "Luka Dončić", 20: "Jakob Poeltl",
+              21: "Dennis Schröder", 22: "Vít Krejčí", 23: "Jimmy Butler III",
+              24: "Brandon Boston", 25: "Joel Embiid"}
+    for raw, pid in [("Nikola Jokic", 4), ("Luka Doncic", 16), ("Jakob P?ltl", 20),
+                     ("Dennis Schr?der", 21), ("V?t Krejc?", 22), ("Jimmy Butler", 23),
+                     ("Brandon Boston Jr.", 24), ("Joel Embiid", 25)]:
+        assert match_player_id(raw, roster) == pid, raw
     assert match_player_id("Raptors", roster) is None
     assert match_player_id("", roster) is None
 
@@ -115,6 +119,7 @@ def test_l2m_name_matching_two_players_links_neither():
 
 def test_mentions_is_whole_word():
     assert mentions("Joki? (DEN) sets a screen", "jokic")
+    assert mentions("P?ltl (TOR) is in the paint", "poeltl")
     assert mentions("Porter Jr.'s (LAC) arm", "porter")
     assert not mentions("Greenberg (LAC) screens", "green")
 

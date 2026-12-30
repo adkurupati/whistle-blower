@@ -71,7 +71,7 @@ def test_citation_is_readable(seeded):
     a = _ask(seeded, player="poltl", opponent="boston", game_date="11/16/24",
              period="4th", game_clock="0:26", call_type="3 seconds")
     c = a.citations[0]
-    assert c.committing == "Jakob Pöltl"
+    assert c.committing == "Jakob Poeltl"
     assert c.link == f"/games/0022400230#call-{c.l2m_call_id}"
 
 

@@ -60,7 +60,7 @@
   "Malik Beasley": 990000021,
   "Simone Fontecchio": 990000022,
   "Tobias Harris": 990000023,
-  "Jakob Pöltl": 990000024,
+  "Jakob Poeltl": 990000024,
   "RJ Barrett": 990000025,
   "Scottie Barnes": 990000026,
   "Jayson Tatum": 990000027,
@@ -512,7 +512,7 @@
    "check": "report",
    "roster": {
     "TOR": [
-     "Jakob Pöltl",
+     "Jakob Poeltl",
      "RJ Barrett",
      "Scottie Barnes"
     ],
@@ -552,7 +552,7 @@
    "check": "report",
    "roster": {
     "TOR": [
-     "Jakob Pöltl",
+     "Jakob Poeltl",
      "RJ Barrett"
     ],
     "SAC": [
@@ -804,9 +804,9 @@
      "00:55.0",
      "Foul: Offensive",
      "IC",
-     "Nikola Joki?",
+     "Nikola Jokic",
      "Jalen Williams",
-     "Williams (OKC) is moving when contact occurs with Joki? (DEN)."
+     "Williams (OKC) is moving when contact occurs with Jokic (DEN)."
     ],
     [
      "Q4",

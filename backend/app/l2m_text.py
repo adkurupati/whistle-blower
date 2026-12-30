@@ -5,10 +5,11 @@ Two source quirks these exist for:
 
   - `pc_time` comes in more than one shape ("02:00.0", "01:35"), so it can't
     be compared or range-filtered as text.
-  - The L2M feed replaces every non-ASCII character with a literal "?"
-    ("Jakob P?ltl"), while `players.name` (from nba_api) keeps the accent.
-    An exact name join therefore never links those players. "?" is treated
-    here as "exactly one unknown character".
+  - The L2M feed mangles accents two ways: dropped ("Nikola Jokic") or
+    replaced by a literal "?" ("Dennis Schr?der"). `players.name` (from
+    nba_api) keeps them, or spells an umlaut out ("Jakob Poeltl" for the
+    feed's "Jakob P?ltl"). An exact name join misses all of these, so "?"
+    matches any one letter, and "oe"/"ae"/"ue" also match as one letter.
 """
 
 from __future__ import annotations
@@ -63,8 +64,15 @@ def surname(name: str) -> str:
 
 
 def _pattern(folded: str) -> str:
-    # Each letter may appear as itself or as the feed's "?".
-    return "".join(r"\s+" if c == " " else f"[{re.escape(c)}?]" for c in folded)
+    # Each letter may appear as itself or as the feed's "?"; a spelled-out
+    # umlaut may also have been a single letter.
+    out = []
+    for part in re.split(r"([aou]e)", folded):
+        if re.fullmatch(r"[aou]e", part):
+            out.append(f"[{part[0]}?][e?]?")
+        else:
+            out += [r"\s+" if c == " " else f"[{re.escape(c)}?]" for c in part]
+    return "".join(out)
 
 
 def names_match(raw: str, name: str) -> bool:

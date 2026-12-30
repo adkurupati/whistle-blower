@@ -67,7 +67,7 @@ class Retrieval:
 
 
 def _display_name(raw: str, q: Resolved) -> str:
-    """The roster spelling when we know who it is ('Jakob Pöltl', not the
+    """The roster spelling when we know who it is ('Jakob Poeltl', not the
     feed's 'Jakob P?ltl'); otherwise the raw string, e.g. a team name."""
     pid = match_player_id(raw, q.roster)
     return q.roster[pid] if pid is not None else raw
