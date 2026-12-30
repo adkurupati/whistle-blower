@@ -27,6 +27,11 @@ class Settings(BaseSettings):
     # for the 8 GB M2 target: ~2.5 GB resident, strong JSON-mode compliance.
     ollama_model: str = "qwen2.5:3b-instruct-q4_K_M"
 
+    # RefereeAI: how far from the clock the user gave we still look, in seconds.
+    chat_window_seconds: float = 15.0
+    # Must stay 384-dim to match l2m_call_embeddings.embedding.
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
