@@ -49,7 +49,7 @@ Data sources: NBA Last Two Minute Reports, `nba_api` (box scores, officiating as
 - [x] Phase 6 — YouTube ingestion + PyTorch triage classifier (PR-AUC 0.924)
 - [ ] Phase 7 — AI Verdict engine (RAG + Ollama, validated against L2M)
 - [ ] Phase 8 — RAG explainer
-- [ ] Phase 9 — Agent/MCP chat interface (in progress: RefereeAI, grounded Q&A over L2M reports)
+- [ ] Phase 9 — Agent/MCP chat interface (RefereeAI built: grounded Q&A over L2M reports; MCP not started)
 - [ ] Phase 10 — Docker + AWS deployment
 - [ ] (later) Live push notifications
 - [ ] (later, exploratory) CV-based call detection
@@ -80,6 +80,15 @@ npm run dev
 ```
 
 App: http://localhost:5173
+
+RefereeAI (the chat panel) uses a local model by default:
+
+```bash
+ollama pull qwen2.5:3b-instruct-q4_K_M      # and keep Ollama running
+python scripts/eval_chat.py --llm           # from backend/: accuracy, latency, tokens
+```
+
+Or set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY` in `backend/.env`.
 
 If backend routes ever change, regenerate frontend types (backend must be running):
 
