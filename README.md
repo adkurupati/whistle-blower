@@ -10,9 +10,7 @@ It also ingests new games daily, shows every reviewed call on the game page, and
 
 ## RefereeAI
 
-> **did tatem travel at the end of ot vs the raptors nov 16 2024**
->
-> The L2M report for Toronto Raptors @ Boston Celtics on Nov 16, 2024 reviewed this. Turnover: Traveling at 0:03.4 in OT (Jayson Tatum / Raptors): ruled an incorrect non-call. NBA comment: "Tatum (BOS) slides his pivot foot before releasing his dribble."
+<img src="docs/refereeai-chat.png" width="480" alt="RefereeAI chat. Asked whether Tatum traveled at the end of overtime against the Raptors on Nov 16, 2024, it answers that the L2M report reviewed a travel at 0:03.4 in OT and ruled it an incorrect non-call, with one cited entry.">
 
 The LLM reads the question. It doesn't decide the answer.
 
@@ -141,4 +139,4 @@ npm run gen:types
 
 ## License
 
-MIT
+[MIT](./LICENSE)
