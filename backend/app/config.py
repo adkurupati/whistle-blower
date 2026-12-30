@@ -40,9 +40,11 @@ class Settings(BaseSettings):
     llm_input_usd_per_mtok: float = 0.0
     llm_output_usd_per_mtok: float = 0.0
 
-    # RefereeAI. False skips the second LLM call and always uses the template
-    # wording: same facts, about half the wait.
-    chat_llm_wording: bool = True
+    # RefereeAI. True lets the LLM reword the cited rows (a second call,
+    # roughly doubling the wait). Off by default: qwen2.5 3B passed the check
+    # on 7 of 19 answers and invented details in some of the rest. Only worth
+    # trying with a stronger model; measure with eval_chat.py --llm --wording.
+    chat_llm_wording: bool = False
     # Related-play suggestions. False avoids loading the embedding model.
     chat_use_embeddings: bool = True
     # Ceiling on chat messages per day across all users. Each costs up to two

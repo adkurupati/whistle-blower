@@ -16,6 +16,7 @@ Run from backend/:
     python scripts/eval_chat.py            # bundled fixture, rolled back after
     python scripts/eval_chat.py --live     # your ingested data, read-only
     python scripts/eval_chat.py --llm      # real model on the raw messages
+    python scripts/eval_chat.py --llm --wording    # and its rewording
 """
 
 import argparse
@@ -32,6 +33,7 @@ from sqlalchemy.orm import Session
 
 from app.chat.schemas import ChatAnswer, ChatIn, Choices, ParsedQuery
 from app.chat.service import Usage, answer_query, chat
+from app.config import settings
 from app.db import SessionLocal, engine
 from app.llm.base import LLMError, LLMProvider, cost_usd, get_provider
 from app.models import L2MCall
@@ -73,7 +75,11 @@ def main() -> int:
     ap.add_argument("--live", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true", help="print every answer")
     ap.add_argument("--llm", action="store_true")
+    ap.add_argument("--wording", action="store_true",
+                    help="with --llm: also test LLM wording, whatever the setting")
     args = ap.parse_args()
+    if args.wording:
+        settings.chat_llm_wording = True
 
     provider = get_provider() if args.llm else None
     # Cases that start from a tapped option have no message to extract from.
@@ -116,6 +122,7 @@ def main() -> int:
                      for f in ("input_tokens", "output_tokens"))
         print(f"tokens per question: {tin / len(usages):.0f} in, {tout / len(usages):.0f} out; "
               f"total cost ${cost_usd(tin, tout):.4f}")
+    if usages and tried:
         print(f"LLM wording used: {sum(u.wording == 'llm' for u in tried)}/{len(tried)}; "
               f"rejected because of: "
               f"{dict(Counter(u.wording_problem for u in tried if u.wording_problem)) or 'nothing'}")

@@ -47,6 +47,12 @@ class Scripted:
         return LLMResult(reply, self.model, 100, 20)
 
 
+@pytest.fixture(autouse=True)
+def _wording_on(monkeypatch):
+    """Off by default; these tests are about what happens when it's on."""
+    monkeypatch.setattr(settings, "chat_llm_wording", True)
+
+
 @pytest.fixture(scope="module")
 def seeded():
     with fixture_session(engine) as session:
@@ -138,8 +144,8 @@ def _s(text, entry=1):
 
 def test_faithful_wording_passes():
     texts, problem = check(_s(
-        "At 1:08 Tatum got away with a double dribble after ending it with two hands, "
-        "and the lack of a whistle was ruled an incorrect non-call"), [ROW])
+        "At 1:08 Tatum was reviewed for a double dribble after ending it with two hands "
+        "on the ball, and it was ruled an incorrect non-call"), [ROW])
     assert problem is None
     assert texts[0].endswith(".")
 
@@ -156,6 +162,8 @@ def test_faithful_wording_passes():
     ("At 1:08 Scott Foster let Tatum go, an incorrect non-call.", "name"),
     ("At 1:08 Tatum traveled, an incorrect non-call.", "call_type"),
     ("At 1:08 Tatum was reviewed, an incorrect non-call.", "vague"),
+    ("At 1:08 Tatum had a double dribble but released the ball before his pivot "
+     "foot touched the floor, an incorrect non-call.", "unsupported"),
 ])
 def test_unsupported_wording_is_rejected(text, problem):
     assert check(_s(text), [ROW]) == ([], problem)
@@ -216,6 +224,14 @@ def test_bad_wording_falls_back_to_the_template(seeded, second, state):
     assert usage.wording == state
     assert "definitely" not in out.text
     assert "ruled an incorrect non-call" in out.text
+
+
+def test_wording_off_makes_one_llm_call(seeded, monkeypatch):
+    monkeypatch.setattr(settings, "chat_llm_wording", False)
+    llm = Scripted(EXAMPLE_FIELDS)
+    out, usage = chat(seeded, llm, ChatIn(message=EXAMPLE), today=TODAY)
+    assert len(llm.prompts) == 1 and usage.wording == "template"
+    assert "Double Dribble at 1:08" in out.text
 
 
 def test_clarify_then_tap_an_option(seeded):

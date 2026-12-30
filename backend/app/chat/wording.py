@@ -36,7 +36,7 @@ def _schema(n: int) -> dict:
 
 SYSTEM = """You explain entries from the NBA's Last Two Minute report to a fan, in plain English.
 
-Write one short sentence for each entry, under that entry's name. Example: "At 0:41 Smith was looked at for a travel, but he released the ball before his pivot foot came down, a correct non-call." Each sentence must name the call_type in plain words ("travel", "shooting foul"), include the clock exactly as given, the ruling exactly as given, and what the reviewer said. Name "player" first, and write in active voice. Use only the entry's own facts and names. No opinions, no rules knowledge, no other plays, no numbers that aren't in the entry."""
+Write one short sentence for each entry, under that entry's name. Each sentence must name the call_type in plain words ("travel", "shooting foul"), include the clock exactly as given, the ruling exactly as given, and what the reviewer said. Name "player" first, and write in active voice. Use only the entry's own facts and names. No opinions, no rules knowledge, no other plays, no numbers that aren't in the entry."""
 
 _CLOCK = re.compile(r"\d+:\d{2}(?:\.\d+)?")
 _NUMBER = re.compile(r"\d+(?:[:.]\d+)*")
@@ -50,6 +50,17 @@ _BANNED = re.compile(
 # "not an incorrect non-call" contains the approved phrase and means the opposite.
 _NEGATED_RULING = re.compile(r"\b(?:not|never|no|isn'?t|wasn'?t)\b[\w\s]{0,20}\b(?:in)?correct", re.I)
 _PASSIVE = re.compile(r"\b(?:was|were|is|got|gets|being|been)\s+\w+(?:\s+\w+){0,3}\s+by\b", re.I)
+# Words a sentence may add around the row's own. Everything else has to come
+# from the row: a 3B model filled an empty comment with a detail from the
+# prompt's example, which happened to say the opposite of the ruling.
+_GLUE = set("""
+    about after also and around because been before being both but call called
+    calls clock during entry for foul from game had has have him his into it its
+    last league left minute nba non off officials one onto over play player
+    quarter report review reviewed reviewer reviewers ruled ruling said says
+    seconds that the their them then there they this time two violation was were
+    what when where which while who with
+""".split())
 _PLAIN_CAPITALS = {
     "the", "a", "an", "at", "in", "on", "with", "nba", "l2m", "it", "this", "that",
     "his", "he", "both", "reviewers", "reviewer", "league", "report", "officials",
@@ -67,6 +78,18 @@ def _position(text: str, name: str) -> int | None:
     last = surname(name)
     i = f" {fold(text)} ".find(f" {last} ") if last else -1
     return i if i >= 0 else None
+
+
+def _unsupported(text: str, row: CitedCall, facts: str) -> list[str]:
+    """Words that are neither glue, nor in the row, nor a name for its call."""
+    known = set(fold(facts).split())
+    for f in CALL_FAMILIES:
+        if family_matches(f, row.call_type):
+            known |= {w for p in f.phrases for w in p.split()}
+    stems = {w[:5] for w in known if len(w) >= 5}
+    return [w for w in fold(text).split()
+            if len(w) > 2 and w not in _GLUE and w not in known
+            and not (len(w) >= 5 and w[:5] in stems)]
 
 
 def _names_call(folded_text: str, call_type: str) -> bool:
@@ -130,6 +153,8 @@ def check(data: object, rows: list[CitedCall]) -> tuple[list[str], str | None]:
                     for p in family.phrases)
                     and not family_matches(family, row.call_type)):
                 return [], "call_type"
+        if _unsupported(text, row, facts):
+            return [], "unsupported"
         if not _names_call(low, row.call_type):
             return [], "vague"  # true, but doesn't say what was reviewed
         texts.append(text if text[-1] in ".!?”\"" else text + ".")
