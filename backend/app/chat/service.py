@@ -43,6 +43,7 @@ class Usage:
     # the template was sent instead.
     wording: Literal["template", "llm", "rejected", "failed"] = "template"
     wording_problem: str | None = None
+    rejected_text: str | None = None  # for the eval; never logged
 
     def add(self, r: LLMResult) -> None:
         self.input_tokens += r.input_tokens
@@ -162,6 +163,7 @@ def chat(
             usage.add(result)
             usage.wording = "rejected" if problem else "llm"
             usage.wording_problem = problem
+            usage.rejected_text = str(result.data) if problem else None
             if problem is None:
                 answer.text = compose(worked.resolved, d, " ".join(sentences))
         except LLMError as e:

@@ -24,29 +24,19 @@ MAX_ROWS = 3
 # starts repeating itself should be cut off quickly, not after a minute.
 TOKENS_PER_ROW = 110
 
-SCHEMA = {
-    "type": "object",
-    "properties": {
-        "sentences": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    # A single number, never a list: given a list, the 3B
-                    # model counts upward until it runs out of tokens.
-                    "entry": {"type": "integer"},
-                    "text": {"type": "string"},
-                },
-                "required": ["entry", "text"],
-            },
-        },
-    },
-    "required": ["sentences"],
-}
+
+def _schema(n: int) -> dict:
+    """One required string per row: {"entry_1": ..., "entry_2": ...}. Lists
+    don't work on a 3B model. A list of ids made it count until it ran out of
+    tokens, and a list of sentences came back empty."""
+    keys = [f"entry_{i}" for i in range(1, n + 1)]
+    return {"type": "object", "required": keys,
+            "properties": {k: {"type": "string"} for k in keys}}
+
 
 SYSTEM = """You explain entries from the NBA's Last Two Minute report to a fan, in plain English.
 
-Write one short sentence per entry. Put that entry's number in "entry". Example: "At 0:41 Smith was looked at for a travel, but he released the ball before his pivot foot came down, a correct non-call." Each sentence must name the call_type in plain words ("travel", "shooting foul"), include the clock exactly as given, the ruling exactly as given, and what the reviewer said. Name "player" first, and write in active voice. Use only the entry's own facts and names. No opinions, no rules knowledge, no other plays, no numbers that aren't in the entry."""
+Write one short sentence for each entry, under that entry's name. Example: "At 0:41 Smith was looked at for a travel, but he released the ball before his pivot foot came down, a correct non-call." Each sentence must name the call_type in plain words ("travel", "shooting foul"), include the clock exactly as given, the ruling exactly as given, and what the reviewer said. Name "player" first, and write in active voice. Use only the entry's own facts and names. No opinions, no rules knowledge, no other plays, no numbers that aren't in the entry."""
 
 _CLOCK = re.compile(r"\d+:\d{2}(?:\.\d+)?")
 _NUMBER = re.compile(r"\d+(?:[:.]\d+)*")
@@ -88,23 +78,18 @@ def _names_call(folded_text: str, call_type: str) -> bool:
 def check(data: object, rows: list[CitedCall]) -> tuple[list[str], str | None]:
     """(sentences, None) if every claim traces to the row it cites, else
     ([], reason)."""
-    if not isinstance(data, dict) or not isinstance(data.get("sentences"), list):
+    if not isinstance(data, dict):
         return [], "bad_shape"
-    by_number = dict(enumerate(rows, 1))
-    texts, covered = [], set()
-
-    for s in data["sentences"]:
-        if not isinstance(s, dict) or not isinstance(s.get("text"), str):
-            return [], "bad_shape"
-        text, number = " ".join(s["text"].split()), s.get("entry")
-        # One row per sentence: with two, a true ruling can be pinned on the
-        # wrong play and every word would still check out.
-        if type(number) is not int or number not in by_number:
-            return [], "unknown_entry"
-        if number in covered or not text or len(text) > 500:
-            return [], "bad_shape"
-        row = by_number[number]
-        covered.add(number)
+    texts = []
+    # One row per sentence: with two, a true ruling can be pinned on the
+    # wrong play and every word would still check out.
+    for n, row in enumerate(rows, 1):
+        text = data.get(f"entry_{n}")
+        if not isinstance(text, str) or not text.strip():
+            return [], "missing_entry"
+        text = " ".join(text.split())
+        if len(text) > 500:
+            return [], "too_long"
         facts = _facts(row)
 
         if _CLOCK.findall(text) != [row.clock]:
@@ -148,25 +133,22 @@ def check(data: object, rows: list[CitedCall]) -> tuple[list[str], str | None]:
         if not _names_call(low, row.call_type):
             return [], "vague"  # true, but doesn't say what was reviewed
         texts.append(text if text[-1] in ".!?”\"" else text + ".")
-
-    if covered != set(by_number):
-        return [], "missing_entry"
     return texts, None
 
 
 def word(
     provider: LLMProvider, question: str, rows: list[CitedCall],
 ) -> tuple[list[str], str | None, LLMResult]:
-    entries = [{
-        "entry": n, "clock": c.clock, "period": c.period,
+    entries = {f"entry_{n}": {
+        "clock": c.clock, "period": c.period,
         "call_type": c.call_type, "ruling": c.ruling, "player": c.committing,
         "other_side": c.disadvantaged, "reviewer_comment": c.comment,
-    } for n, c in enumerate(rows, 1)]
+    } for n, c in enumerate(rows, 1)}
     result = provider.complete_json(
         system=SYSTEM,
         prompt=f"Fan's question: {' '.join(question.split())}\n"
                f"Entries: {json.dumps(entries, ensure_ascii=False)}\n",
-        schema=SCHEMA, max_tokens=TOKENS_PER_ROW * len(rows),
+        schema=_schema(len(rows)), max_tokens=TOKENS_PER_ROW * len(rows),
     )
     sentences, problem = check(result.data, rows)
     return sentences, problem, result

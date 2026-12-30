@@ -119,6 +119,10 @@ def main() -> int:
         print(f"LLM wording used: {sum(u.wording == 'llm' for u in tried)}/{len(tried)}; "
               f"rejected because of: "
               f"{dict(Counter(u.wording_problem for u in tried if u.wording_problem)) or 'nothing'}")
+        for u in [u for u in tried if u.rejected_text][:6]:
+            print(f"  {u.wording_problem}: {u.rejected_text[:300]}")
+        word_ms = sorted(u.word_ms for u in tried) or [0]
+        print(f"wording step, median ms: {word_ms[len(word_ms) // 2]}")
     return 0 if ok == n else 1
 
 

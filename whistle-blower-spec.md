@@ -437,7 +437,7 @@ A user asks about one moment ("did tatum travel with like 1:10 left in the 4th v
 4. *Classify* (`classify.py`): `exact_match`, `different_violation`, `not_reviewed`, `outside_coverage`, `report_unavailable` or `needs_clarification`
 5. *Answer* (`answer.py`): a template filled from the rows. LLM wording will sit on top and be checked against the rows, with this template as the fallback
 
-**Status (2026-12-30)**: built end to end, including `POST /chat`, `GET /games/{id}/l2m`, the chat panel and an L2M section on the game page. **Not yet measured with a real model**: every LLM test uses scripted replies. Run `python scripts/eval_chat.py --llm` for the real number before quoting one.
+**Status (2026-12-30)**: built end to end, including `POST /chat`, `GET /games/{id}/l2m`, the chat panel and an L2M section on the game page. First real-model run (`eval_chat.py --llm`, qwen2.5 3B on the M2): 47/47 from raw messages, median 4.6 s. **Do not quote that as general accuracy**: the cases were written alongside the rules, and the deterministic backfill alone gets 46/47 when the model finds nothing but names. It shows the pipeline holds with a small model; unseen questions from real users are the real test.
 
 **Extraction guardrails** (`extract.py`): the model may only copy from the message. Tidied-up names are mapped back to what was typed, anything else not in the message is dropped, and clock, period, date and call type are backfilled by the same parsers the resolver uses.
 

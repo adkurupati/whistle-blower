@@ -133,7 +133,7 @@ UNGRADED = FOUL.model_copy(update=dict(call_rating=None, ruling="reviewed but no
 
 
 def _s(text, entry=1):
-    return {"sentences": [{"entry": entry, "text": text}]}
+    return {f"entry_{entry}": text}
 
 
 def test_faithful_wording_passes():
@@ -175,25 +175,30 @@ def test_ungraded_row_cannot_gain_a_ruling():
 
 
 @pytest.mark.parametrize("data, problem", [
-    ({}, "bad_shape"), (_s("x", 99), "unknown_entry"), (_s("x", [1, 2]), "unknown_entry"), (_s("x", True), "unknown_entry"),
-    ({"sentences": []}, "missing_entry"),
+    (None, "bad_shape"), ([], "bad_shape"), ({}, "missing_entry"),
+    ({"entry_1": ""}, "missing_entry"), ({"entry_1": 5}, "missing_entry"),
+    ({"entry_1": "x" * 501}, "too_long"),
 ])
 def test_bad_structure_is_rejected(data, problem):
     assert check(data, [ROW, FOUL])[1] == problem
+
+
+def test_every_row_must_be_described():
+    good = _s("At 1:08 Tatum had a double dribble, an incorrect non-call.")
+    assert check(good, [ROW])[1] is None
+    assert check(good, [ROW, FOUL])[1] == "missing_entry"
 
 
 # ---------- conversation ----------
 
 def test_full_turn_uses_verified_wording(seeded):
     llm = Scripted(EXAMPLE_FIELDS, None)
-    # The row id is only known once seeded, so answer from the prompt.
     def reply(**kw):
         llm.prompts.append(kw["prompt"])
         if len(llm.prompts) == 1:
             return LLMResult(EXAMPLE_FIELDS, "m", 100, 20)
-        entry = json.loads(kw["prompt"].split("Entries: ")[1])[0]
-        return LLMResult(_s("At 1:08 Tatum had a double dribble, an incorrect non-call.",
-                            entry["entry"]), "m", 100, 20)
+        assert "entry_1" in kw["schema"]["required"]
+        return LLMResult(_s("At 1:08 Tatum had a double dribble, an incorrect non-call."), "m", 100, 20)
     llm.complete_json = reply
     out, usage = chat(seeded, llm, ChatIn(message=EXAMPLE), today=TODAY)
     assert out.outcome == "different_violation"
