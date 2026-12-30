@@ -114,6 +114,10 @@ def ground(message: str, data: object, today: datetime.date) -> ParsedQuery:
     """Keep what the message supports, then fill gaps deterministically."""
     if not isinstance(data, dict):
         raise LLMError("extraction was not an object")
+    # fold() keeps "?" because the L2M feed uses it for lost accents. In a
+    # question it's punctuation, and "travel?" would not match "travel".
+    message = message.replace("?", " ")
+    data = {k: v.replace("?", " ") if isinstance(v, str) else v for k, v in data.items()}
     kept: dict[str, str] = {}
     for f in FIELDS:
         v = data.get(f)
@@ -174,7 +178,7 @@ def spot_player(message: str, names: Iterable[str]) -> str | None:
     for name in names:
         full = strip_suffix(fold(name))
         known |= {full, *full.split(), surname(name)}
-    words = fold(_DATE_WORDS.sub(" ", message)).split()
+    words = fold(_DATE_WORDS.sub(" ", message.replace("?", " "))).split()
     for i in range(len(words)):
         for size in (3, 2, 1):
             phrase = " ".join(words[i:i + size])

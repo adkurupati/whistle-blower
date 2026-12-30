@@ -18,9 +18,12 @@ from app.chat import extract as ex
 from app.chat import wording
 from app.chat.answer import cite, compose, render, render_clarify, render_outside
 from app.chat.classify import Decision, classify
+from app.chat.clock import parse_moment
+from app.chat.dates import resolve_dates
 from app.chat.embeddings import Embedder
 from app.chat.resolve import (
-    Clarify, OutsideWindow, Resolved, merge_choices, players_in, resolve,
+    Clarify, OutsideWindow, Resolved, match_call_type, match_players, match_teams,
+    merge_choices, players_in, resolve,
 )
 from app.chat.retrieve import Retrieval, retrieve
 from app.chat.schemas import ChatAnswer, ChatIn, ChatOut, ChatState, Choices, ParsedQuery
@@ -98,11 +101,33 @@ def _ms(t0: float) -> int:
     return round((time.perf_counter() - t0) * 1000)
 
 
+OFF_TOPIC = ("I can only answer questions about plays in the NBA's Last Two Minute "
+             "reports. Try a player, the call, the time left and the game, like "
+             "“did Tatum travel with 1:10 left in the 4th vs the Knicks last night?”")
+
+
+def _recognizes(session: Session, q: ParsedQuery, today: datetime.date) -> bool:
+    """Did the message contain anything we can act on? Being non-empty isn't
+    enough: a model will happily file "chipotle" under opponent."""
+    if any(match_teams(t) for t in (q.team, q.opponent) if t):
+        return True
+    if q.call_type and match_call_type(q.call_type)[1]:
+        return True
+    moment = parse_moment(q.game_clock, q.period)
+    if moment.has_clock or moment.period is not None:
+        return True
+    if q.game_date and resolve_dates(q.game_date, today):
+        return True
+    return bool(q.player and match_players(q.player, players_in(session, None)))
+
+
 def next_state(
     session: Session, provider: LLMProvider, turn: ChatIn, *,
     today: datetime.date, usage: Usage,
-) -> ChatState:
-    """Combine this turn with what came before."""
+) -> ChatState | None:
+    """Combine this turn with what came before. None if the message had
+    nothing in it to combine: without that check, merging nothing into the
+    last question just answers the last question again."""
     prev = turn.state or ChatState()
     if turn.choice is not None:
         # A tapped option is already structured; no need to interpret it.
@@ -125,6 +150,9 @@ def next_state(
         if found:
             new = new.model_copy(update={"player": found})
 
+    if not _recognizes(session, new, today):
+        return None
+
     if not prev.awaiting_reply and (turn.state is None or ex.names_a_game(new)):
         return ChatState(query=new)  # a fresh question
     choices = prev.choices.model_copy()
@@ -145,6 +173,17 @@ def chat(
     problems fall back to the template."""
     usage = Usage()
     state = next_state(session, provider, turn, today=today, usage=usage)
+
+    if state is None:
+        # Keep the conversation where it was, so a follow-up still works.
+        state = turn.state or ChatState()
+        reply = ChatAnswer(outcome="needs_clarification", reason="off_topic", text=OFF_TOPIC)
+        if state.awaiting_reply:
+            asked = answer_query(session, state.query, today=today, choices=state.choices)
+            reply.text = f"I didn't catch that. {asked.text}"
+            reply.options = asked.options
+        session.commit()
+        return ChatOut(**reply.model_dump(), state=state), usage
 
     t0 = time.perf_counter()
     worked = _work(session, state.query, today=today, choices=state.choices,

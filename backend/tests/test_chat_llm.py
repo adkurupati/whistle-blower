@@ -103,6 +103,7 @@ def test_seconds_left_is_not_a_three_second_violation():
     ("did gobert carry vs the clippers", "gobert"),
     ("jalen brunson traveled", "jalen brunson"),
     ("JT walked", "jt"),
+    ("was that on gobert?", "gobert"),
     ("did he carry the ball at 1:10", None),
     ("was that a travel in the celtics knicks game", None),
     ("did they love that call", None),
@@ -110,6 +111,18 @@ def test_seconds_left_is_not_a_three_second_violation():
 def test_a_missed_player_is_spotted(message, found):
     names = ["Rudy Gobert", "Jalen Brunson", "Jayson Tatum", "LaMelo Ball", "Kevin Love"]
     assert spot_player(message, names) == found
+
+
+@pytest.mark.parametrize("message, fields", [
+    ("was that a travel?", {"call_type": "travel"}),
+    ("did he travel vs the knicks?", {"opponent": "knicks?"}),
+    ("travel by tatum?", {"player": "tatum"}),
+])
+def test_a_trailing_question_mark_loses_nothing(message, fields):
+    q = ground(message, fields, TODAY).model_dump(exclude_none=True)
+    for field, value in fields.items():
+        assert q[field] == value.strip("?")
+    assert q["call_type"] == "travel"
 
 
 def test_a_date_is_not_a_quarter():
@@ -269,6 +282,46 @@ def test_follow_up_keeps_the_game_and_new_game_starts_over(seeded):
                     ChatIn(message="gobert vs the clippers nov 29 carry", state=first.state),
                     today=TODAY)
     assert third.game_id == "0022400044"
+
+
+CHIPOTLE = "what are the meat options at chipotle"
+
+
+@pytest.mark.parametrize("fields", [
+    {}, {"opponent": "chipotle"}, {"player": "meat options", "call_type": "options"},
+])
+def test_off_topic_does_not_repeat_the_last_answer(seeded, fields):
+    first, _ = chat(seeded, Scripted(EXAMPLE_FIELDS, LLMError("x")),
+                    ChatIn(message=EXAMPLE), today=TODAY)
+    out, _ = chat(seeded, Scripted(fields),
+                  ChatIn(message=CHIPOTLE, state=first.state), today=TODAY)
+    assert out.reason == "off_topic" and not out.citations
+    assert "Tatum (BOS)" not in out.text
+    # The conversation is still there to come back to.
+    after, _ = chat(seeded, Scripted({"game_clock": "0:41"}, LLMError("x")),
+                    ChatIn(message="what about at 0:41", state=out.state), today=TODAY)
+    assert after.outcome == "exact_match"
+
+
+def test_off_topic_as_the_first_message(seeded):
+    out, _ = chat(seeded, Scripted({}), ChatIn(message=CHIPOTLE), today=TODAY)
+    assert out.reason == "off_topic"
+
+
+def test_off_topic_reply_to_a_question_asks_it_again(seeded):
+    first, _ = chat(seeded, Scripted({**EXAMPLE_FIELDS, "game_date": ""}),
+                    ChatIn(message="did tatum travel vs the knicks at 1:10 in the 4th"),
+                    today=TODAY)
+    out, _ = chat(seeded, Scripted({}), ChatIn(message=CHIPOTLE, state=first.state),
+                  today=TODAY)
+    assert "Which game do you mean?" in out.text
+    assert out.options == first.options and out.state.awaiting_reply
+
+
+def test_vague_but_on_topic_is_not_brushed_off(seeded):
+    out, _ = chat(seeded, Scripted({"call_type": "bad call"}),
+                  ChatIn(message="was that a bad call"), today=TODAY)
+    assert out.reason != "off_topic"
 
 
 def test_related_plays_only_when_nothing_matched(seeded):
