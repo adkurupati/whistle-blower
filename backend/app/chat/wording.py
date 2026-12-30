@@ -19,8 +19,10 @@ from app.chat.schemas import CitedCall
 from app.l2m_text import fold, surname
 from app.llm.base import LLMProvider, LLMResult
 
-MAX_TOKENS = 400
 MAX_ROWS = 3
+# Enough for one sentence and its JSON. Tight on purpose: a small model that
+# starts repeating itself should be cut off quickly, not after a minute.
+TOKENS_PER_ROW = 110
 
 SCHEMA = {
     "type": "object",
@@ -30,10 +32,12 @@ SCHEMA = {
             "items": {
                 "type": "object",
                 "properties": {
-                    "entry_ids": {"type": "array", "items": {"type": "integer"}},
+                    # A single number, never a list: given a list, the 3B
+                    # model counts upward until it runs out of tokens.
+                    "entry": {"type": "integer"},
                     "text": {"type": "string"},
                 },
-                "required": ["entry_ids", "text"],
+                "required": ["entry", "text"],
             },
         },
     },
@@ -42,7 +46,7 @@ SCHEMA = {
 
 SYSTEM = """You explain entries from the NBA's Last Two Minute report to a fan, in plain English.
 
-Write one short sentence per entry. Put that entry's id in entry_ids. Example: "At 0:41 Smith was looked at for a travel, but he released the ball before his pivot foot came down, a correct non-call." Each sentence must name the call_type in plain words ("travel", "shooting foul"), include the clock exactly as given, the ruling exactly as given, and what the reviewer said. Name "player" first, and write in active voice. Use only the entry's own facts and names. No opinions, no rules knowledge, no other plays, no numbers that aren't in the entry."""
+Write one short sentence per entry. Put that entry's number in "entry". Example: "At 0:41 Smith was looked at for a travel, but he released the ball before his pivot foot came down, a correct non-call." Each sentence must name the call_type in plain words ("travel", "shooting foul"), include the clock exactly as given, the ruling exactly as given, and what the reviewer said. Name "player" first, and write in active voice. Use only the entry's own facts and names. No opinions, no rules knowledge, no other plays, no numbers that aren't in the entry."""
 
 _CLOCK = re.compile(r"\d+:\d{2}(?:\.\d+)?")
 _NUMBER = re.compile(r"\d+(?:[:.]\d+)*")
@@ -86,21 +90,21 @@ def check(data: object, rows: list[CitedCall]) -> tuple[list[str], str | None]:
     ([], reason)."""
     if not isinstance(data, dict) or not isinstance(data.get("sentences"), list):
         return [], "bad_shape"
-    by_id = {c.l2m_call_id: c for c in rows}
+    by_number = dict(enumerate(rows, 1))
     texts, covered = [], set()
 
     for s in data["sentences"]:
         if not isinstance(s, dict) or not isinstance(s.get("text"), str):
             return [], "bad_shape"
-        text, ids = " ".join(s["text"].split()), s.get("entry_ids")
+        text, number = " ".join(s["text"].split()), s.get("entry")
         # One row per sentence: with two, a true ruling can be pinned on the
         # wrong play and every word would still check out.
-        if not isinstance(ids, list) or len(ids) != 1 or ids[0] not in by_id:
+        if type(number) is not int or number not in by_number:
             return [], "unknown_entry"
-        if ids[0] in covered or not text or len(text) > 500:
+        if number in covered or not text or len(text) > 500:
             return [], "bad_shape"
-        row = by_id[ids[0]]
-        covered.add(ids[0])
+        row = by_number[number]
+        covered.add(number)
         facts = _facts(row)
 
         if _CLOCK.findall(text) != [row.clock]:
@@ -145,7 +149,7 @@ def check(data: object, rows: list[CitedCall]) -> tuple[list[str], str | None]:
             return [], "vague"  # true, but doesn't say what was reviewed
         texts.append(text if text[-1] in ".!?”\"" else text + ".")
 
-    if covered != set(by_id):
+    if covered != set(by_number):
         return [], "missing_entry"
     return texts, None
 
@@ -154,15 +158,15 @@ def word(
     provider: LLMProvider, question: str, rows: list[CitedCall],
 ) -> tuple[list[str], str | None, LLMResult]:
     entries = [{
-        "id": c.l2m_call_id, "clock": c.clock, "period": c.period,
+        "entry": n, "clock": c.clock, "period": c.period,
         "call_type": c.call_type, "ruling": c.ruling, "player": c.committing,
         "other_side": c.disadvantaged, "reviewer_comment": c.comment,
-    } for c in rows]
+    } for n, c in enumerate(rows, 1)]
     result = provider.complete_json(
         system=SYSTEM,
         prompt=f"Fan's question: {' '.join(question.split())}\n"
                f"Entries: {json.dumps(entries, ensure_ascii=False)}\n",
-        schema=SCHEMA, max_tokens=MAX_TOKENS,
+        schema=SCHEMA, max_tokens=TOKENS_PER_ROW * len(rows),
     )
     sentences, problem = check(result.data, rows)
     return sentences, problem, result

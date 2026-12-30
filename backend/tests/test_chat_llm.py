@@ -132,8 +132,8 @@ FOUL = ROW.model_copy(update=dict(
 UNGRADED = FOUL.model_copy(update=dict(call_rating=None, ruling="reviewed but not graded"))
 
 
-def _s(text, *ids):
-    return {"sentences": [{"entry_ids": list(ids or (7,)), "text": text}]}
+def _s(text, entry=1):
+    return {"sentences": [{"entry": entry, "text": text}]}
 
 
 def test_faithful_wording_passes():
@@ -167,15 +167,15 @@ def test_unsupported_wording_is_rejected(text, problem):
     ("At 0:30 Brunson was wrapped up by Brown, a correct call.", "roles"),
 ])
 def test_roles_cannot_be_swapped(text, problem):
-    assert check(_s(text, 8), [FOUL])[1] == problem
+    assert check(_s(text), [FOUL])[1] == problem
 
 
 def test_ungraded_row_cannot_gain_a_ruling():
-    assert check(_s("At 0:30 Brunson wraps up Brown, a correct call.", 8), [UNGRADED])[1] == "ruling"
+    assert check(_s("At 0:30 Brunson wraps up Brown, a correct call."), [UNGRADED])[1] == "ruling"
 
 
 @pytest.mark.parametrize("data, problem", [
-    ({}, "bad_shape"), (_s("x", 99), "unknown_entry"), (_s("x", 7, 8), "unknown_entry"),
+    ({}, "bad_shape"), (_s("x", 99), "unknown_entry"), (_s("x", [1, 2]), "unknown_entry"), (_s("x", True), "unknown_entry"),
     ({"sentences": []}, "missing_entry"),
 ])
 def test_bad_structure_is_rejected(data, problem):
@@ -193,7 +193,7 @@ def test_full_turn_uses_verified_wording(seeded):
             return LLMResult(EXAMPLE_FIELDS, "m", 100, 20)
         entry = json.loads(kw["prompt"].split("Entries: ")[1])[0]
         return LLMResult(_s("At 1:08 Tatum had a double dribble, an incorrect non-call.",
-                            entry["id"]), "m", 100, 20)
+                            entry["entry"]), "m", 100, 20)
     llm.complete_json = reply
     out, usage = chat(seeded, llm, ChatIn(message=EXAMPLE), today=TODAY)
     assert out.outcome == "different_violation"
