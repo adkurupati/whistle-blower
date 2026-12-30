@@ -36,6 +36,7 @@ from app.models import (
     Team,
     User,
 )
+from app.season_type import public_games_filter
 
 
 BAD_RATINGS = ("IC", "INC")
@@ -66,7 +67,10 @@ class Digest:
 def compute_digests(session: Session, game_ids: list[str] | None) -> list[tuple[User, Digest]]:
     """Return (user, digest) pairs for every eligible user with content to send."""
 
-    # 1. For every game (optionally filtered) find count of IC/INC calls
+    # 1. For every game (optionally filtered) find count of IC/INC calls.
+    # Preseason/all-star games are excluded even though they'd currently be
+    # L2M-less in practice — defence-in-depth so a future NBA policy change
+    # doesn't quietly start emailing preseason "missed calls" to followers.
     q = (
         select(
             Game.id,
@@ -79,6 +83,7 @@ def compute_digests(session: Session, game_ids: list[str] | None) -> list[tuple[
         .join(L2MReport, L2MReport.game_id == Game.id)
         .join(L2MCall, L2MCall.l2m_report_id == L2MReport.id)
         .where(L2MCall.call_rating.in_(BAD_RATINGS))
+        .where(public_games_filter())
         .group_by(Game.id, Game.date, Game.home_team_id, Game.away_team_id)
     )
     if game_ids:

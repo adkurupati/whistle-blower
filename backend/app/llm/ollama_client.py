@@ -46,6 +46,7 @@ class OllamaResponse:
     model: str
     total_duration_ms: int | None
     eval_count: int | None
+    prompt_eval_count: int | None = None
 
 
 def generate(
@@ -54,6 +55,7 @@ def generate(
     model: str | None = None,
     system: str | None = None,
     want_json: bool = False,
+    json_schema: dict[str, Any] | None = None,
     temperature: float = 0.2,
     num_predict: int = 512,
     timeout: int = DEFAULT_TIMEOUT_SEC,
@@ -63,6 +65,8 @@ def generate(
     `want_json=True` sets Ollama's `format: "json"` — the server will keep
     sampling until the output parses as JSON (or hits num_predict). Returned
     text is still a string; call `parse_json()` on it to get a dict.
+
+    `json_schema` goes further and constrains sampling to that schema.
 
     Low `temperature` (0.2) by default because every caller here is doing
     classification / summarization / query rewriting, not creative writing.
@@ -81,7 +85,9 @@ def generate(
     }
     if system:
         payload["system"] = system
-    if want_json:
+    if json_schema is not None:
+        payload["format"] = json_schema
+    elif want_json:
         payload["format"] = "json"
 
     data = json.dumps(payload).encode("utf-8")
@@ -108,6 +114,7 @@ def generate(
         model=raw.get("model", model),
         total_duration_ms=(raw.get("total_duration") or 0) // 1_000_000 or None,
         eval_count=raw.get("eval_count"),
+        prompt_eval_count=raw.get("prompt_eval_count"),
     )
 
 

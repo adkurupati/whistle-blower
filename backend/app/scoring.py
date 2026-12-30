@@ -13,7 +13,8 @@ from dataclasses import dataclass
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
-from app.models import GameOfficial, L2MCall, L2MReport, Referee
+from app.models import Game, GameOfficial, L2MCall, L2MReport, Referee
+from app.season_type import public_games_filter
 
 CORRECT_CODES = ("CC", "CNC")
 GRADED_CODES = ("CC", "CNC", "IC", "INC")
@@ -36,12 +37,24 @@ def _correct_expr():
 
 
 def league_average_correct_rate(session: Session) -> float:
-    """Correct-call rate across every graded call in l2m_calls."""
+    """Correct-call rate across every graded call in l2m_calls.
+
+    Defence-in-depth: L2M only exists for close regular-season games today,
+    so joining through L2MReport implicitly excludes preseason — but if the
+    NBA ever starts grading preseason or all-star games this would silently
+    change the league prior. Explicit public_games_filter keeps the number
+    stable against that drift.
+    """
     correct, total = session.execute(
         select(
             func.coalesce(func.sum(_correct_expr()), 0),
             func.count(),
-        ).where(L2MCall.call_rating.in_(GRADED_CODES))
+        )
+        .select_from(L2MCall)
+        .join(L2MReport, L2MReport.id == L2MCall.l2m_report_id)
+        .join(Game, Game.id == L2MReport.game_id)
+        .where(L2MCall.call_rating.in_(GRADED_CODES))
+        .where(public_games_filter())
     ).one()
     return float(correct) / total if total else 0.0
 
@@ -63,7 +76,9 @@ def compute_rankings(
         .join(GameOfficial, GameOfficial.referee_id == Referee.id)
         .join(L2MReport, L2MReport.game_id == GameOfficial.game_id)
         .join(L2MCall, L2MCall.l2m_report_id == L2MReport.id)
+        .join(Game, Game.id == L2MReport.game_id)
         .where(L2MCall.call_rating.in_(GRADED_CODES))
+        .where(public_games_filter())
         .group_by(Referee.id, Referee.name)
         .having(func.count() >= 1)
     ).all()

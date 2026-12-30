@@ -72,6 +72,65 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/followed-teams/{team_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Follow Team
+         * @description Idempotent: following a team you already follow is a no-op success.
+         */
+        post: operations["follow_team_me_followed_teams__team_id__post"];
+        /**
+         * Unfollow Team
+         * @description Idempotent: unfollowing a team you don't follow is a no-op success.
+         */
+        delete: operations["unfollow_team_me_followed_teams__team_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/followed-teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Followed Teams */
+        get: operations["list_followed_teams_me_followed_teams_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/notification-prefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Notification Prefs */
+        get: operations["get_notification_prefs_me_notification_prefs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Notification Prefs */
+        patch: operations["update_notification_prefs_me_notification_prefs_patch"];
+        trace?: never;
+    };
     "/teams": {
         parameters: {
             query?: never;
@@ -100,6 +159,48 @@ export interface paths {
         get: operations["get_game_games__game_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/games/{game_id}/l2m": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Game L2M
+         * @description Every reviewed call in the game's Last Two Minute report, in order.
+         */
+        get: operations["get_game_l2m_games__game_id__l2m_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Chat
+         * @description Ask RefereeAI about a moment in a game. Answers only from L2M rows and
+         *     cites them. To answer a clarifying question, send back `state` with either
+         *     a new `message` or the `choice` of the option tapped.
+         */
+        post: operations["post_chat_chat_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -173,6 +274,125 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ChatIn */
+        ChatIn: {
+            /** Message */
+            message: string;
+            state?: components["schemas"]["ChatState"] | null;
+            /** @description Set when the user tapped a clarifying option. */
+            choice?: components["schemas"]["Choices"] | null;
+            /**
+             * Timezone
+             * @description IANA name, so 'last night' means the user's last night.
+             */
+            timezone?: string | null;
+        };
+        /** ChatOut */
+        ChatOut: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "exact_match" | "different_violation" | "not_reviewed" | "outside_coverage" | "report_unavailable" | "needs_clarification";
+            /**
+             * Reason
+             * @description Machine-readable detail behind the outcome.
+             */
+            reason: string;
+            /** Text */
+            text: string;
+            /**
+             * Citations
+             * @description Every L2M row the answer relies on.
+             * @default []
+             */
+            citations: components["schemas"]["CitedCall"][];
+            /**
+             * Related
+             * @description Similar review comments from the same game. Suggestions only; the answer doesn't rely on them.
+             * @default []
+             */
+            related: components["schemas"]["CitedCall"][];
+            /**
+             * Options
+             * @default []
+             */
+            options: components["schemas"]["ClarifyOption"][];
+            /** Game Id */
+            game_id?: string | null;
+            state: components["schemas"]["ChatState"];
+        };
+        /**
+         * ChatState
+         * @description What the conversation has established. The client sends it back
+         *     unchanged, so nothing is stored; the server re-validates all of it.
+         */
+        ChatState: {
+            /** @default {} */
+            query: components["schemas"]["ParsedQuery"];
+            /** @default {} */
+            choices: components["schemas"]["Choices"];
+            /**
+             * Awaiting Reply
+             * @description True when the last answer was a question.
+             * @default false
+             */
+            awaiting_reply: boolean;
+        };
+        /**
+         * Choices
+         * @description Ids picked by answering a clarifying question. Client-supplied, so the
+         *     resolver checks each one exists and fits before using it.
+         */
+        Choices: {
+            /** Game Id */
+            game_id?: string | null;
+            /** Player Id */
+            player_id?: number | null;
+            /** Period */
+            period?: number | null;
+        };
+        /**
+         * CitedCall
+         * @description One L2M row as shown to the user.
+         */
+        CitedCall: {
+            /** L2M Call Id */
+            l2m_call_id: number;
+            /** Game Id */
+            game_id: string;
+            /** Game Label */
+            game_label: string;
+            /**
+             * Game Date
+             * Format: date
+             */
+            game_date: string;
+            /** Period */
+            period: string;
+            /** Clock */
+            clock: string;
+            /** Call Type */
+            call_type: string;
+            /** Call Rating */
+            call_rating: string | null;
+            /** Ruling */
+            ruling: string;
+            /** Committing */
+            committing: string;
+            /** Disadvantaged */
+            disadvantaged: string;
+            /** Comment */
+            comment: string;
+            /** Link */
+            link: string;
+        };
+        /** ClarifyOption */
+        ClarifyOption: {
+            /** Label */
+            label: string;
+            choice: components["schemas"]["Choices"];
+        };
         /** GameDetail */
         GameDetail: {
             /** Id */
@@ -202,6 +422,17 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** L2MReportOut */
+        L2MReportOut: {
+            /**
+             * Status
+             * @description no_report: the NBA had none when we last checked. unknown: we have never checked.
+             * @enum {string}
+             */
+            status: "report" | "no_report" | "unknown";
+            /** Calls */
+            calls: components["schemas"]["CitedCall"][];
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -211,6 +442,40 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** NotificationPrefsIn */
+        NotificationPrefsIn: {
+            /** Digest Enabled */
+            digest_enabled: boolean;
+        };
+        /** NotificationPrefsOut */
+        NotificationPrefsOut: {
+            /** Digest Enabled */
+            digest_enabled: boolean;
+            /** Updated At */
+            updated_at?: string | null;
+        };
+        /**
+         * ParsedQuery
+         * @description What the LLM extracts, as the user said it. Every field is untrusted
+         *     text: nothing here reaches SQL until resolve.py has matched it to a
+         *     canonical id. extra='forbid' so a chatty model fails loudly.
+         */
+        ParsedQuery: {
+            /** Player */
+            player?: string | null;
+            /** Team */
+            team?: string | null;
+            /** Opponent */
+            opponent?: string | null;
+            /** Game Date */
+            game_date?: string | null;
+            /** Period */
+            period?: string | null;
+            /** Game Clock */
+            game_clock?: string | null;
+            /** Call Type */
+            call_type?: string | null;
         };
         /** PlayerBoxLine */
         PlayerBoxLine: {
@@ -541,6 +806,139 @@ export interface operations {
             };
         };
     };
+    follow_team_me_followed_teams__team_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unfollow_team_me_followed_teams__team_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                team_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_followed_teams_me_followed_teams_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOut"][];
+                };
+            };
+        };
+    };
+    get_notification_prefs_me_notification_prefs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPrefsOut"];
+                };
+            };
+        };
+    };
+    update_notification_prefs_me_notification_prefs_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotificationPrefsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationPrefsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_teams_teams_get: {
         parameters: {
             query?: never;
@@ -579,6 +977,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GameDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_game_l2m_games__game_id__l2m_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                game_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["L2MReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_chat_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
                 };
             };
             /** @description Validation Error */

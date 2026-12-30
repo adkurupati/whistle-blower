@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ApiError, apiGet, apiPost } from '@/api/client'
 import type { components } from '@/api/schema'
 import { AuthRequiredDialog } from '@/components/AuthRequiredDialog'
+import { L2MReport } from '@/components/L2MReport'
 import { StarRating } from '@/components/StarRating'
 import {
   Table,
@@ -98,6 +99,8 @@ export default function GameDetail() {
           </li>
         ))}
       </ul>
+
+      <L2MReport gameId={gameId} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-10">
         <BoxScore teamName={data.away_team.name} rows={data.away_box} />

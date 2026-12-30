@@ -1,0 +1,116 @@
+# Production compose. Keep docker-compose.yml (dev-only, with Qdrant/Redis
+# cruft) as-is; this file is the live-shape target.
+#
+# What's deployed:   db   backend   web (nginx)   scheduler
+# What's NOT:        Qdrant, Ollama, PyTorch classifier, verdict pipeline
+# (shelved per spec Phase 7 status).
+#
+# Only the web container publishes a host port. db and backend are reachable
+# only inside the compose network.
+#
+# Bring up:
+#     docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Watch logs:
+#     docker compose -f docker-compose.prod.yml logs -f
+# Tear down (volume kept):
+#     docker compose -f docker-compose.prod.yml down
+
+name: whistle-blower-prod
+
+services:
+  db:
+    # Postgres 16 with the pgvector extension (l2m_call_embeddings).
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # No ports: section — the DB is reachable only on the compose network.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: whistle-blower-backend:prod
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRY_DAYS: ${JWT_EXPIRY_DAYS:-7}
+      # nginx overwrites X-Forwarded-For with the real client IP; trust it
+      # here so the rate limiter keys on the client, not on the nginx
+      # container IP. Any deploy without a trusted reverse proxy must
+      # leave this unset (default: false).
+      TRUST_PROXY_FORWARDED_HEADER: "true"
+      # Same-origin via nginx — no CORS needed. [] disables the middleware.
+      CORS_ALLOW_ORIGINS: "[]"
+      TZ: America/Los_Angeles
+      # RefereeAI. There's no Ollama in this stack, so it needs Gemini; with
+      # no key, /chat returns 503 and everything else works.
+      LLM_PROVIDER: gemini
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # Two calls have to fit in nginx's 30s proxy_read_timeout.
+      LLM_TIMEOUT_SECONDS: "12"
+      CHAT_DAILY_LIMIT: ${CHAT_DAILY_LIMIT:-240}
+    # ONE uvicorn worker. The in-process rate limiter (app/rate_limit.py)
+    # stores state in a per-process dict; bumping workers would silently
+    # multiply the published limit. If this ever needs more than one
+    # worker, port the limiter to Postgres first (sketched at the top of
+    # the module).
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000
+             --workers 1 --proxy-headers --forwarded-allow-ips '*'"
+    # No ports: section — only `web` can talk to the backend.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: whistle-blower-web:prod
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+  scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: whistle-blower-backend:prod   # reuses the backend image
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # JWT not needed for ingestion, but config.py requires it (fail-fast
+      # on missing secret rather than a silent default). Share with backend.
+      JWT_SECRET: ${JWT_SECRET}
+      TZ: America/Los_Angeles
+      # Set to 1 to catch up as soon as the container starts, instead of
+      # waiting until the next 06:30 PT. Useful on a fresh deploy.
+      RUN_ON_START: ${SCHEDULER_RUN_ON_START:-0}
+    command: ["python", "scripts/scheduler.py"]
+
+volumes:
+  pgdata:

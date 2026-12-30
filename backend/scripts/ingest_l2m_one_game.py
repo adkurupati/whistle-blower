@@ -24,11 +24,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.db import SessionLocal
-from app.models import L2MCall, L2MReport, Player
+from app.l2m_text import match_player_id, parse_pc_time
+from app.models import L2MCall, L2MCheck, L2MReport, Player, PlayerGameStats
 
 GAME_IDS = ["0022400044", "0022400002"]
 
@@ -62,13 +64,27 @@ def fetch_l2m(game_id: str) -> dict | None:
 
 # ---------- resolve player name → id ----------
 
-def resolve_player(session: Session, name: str | None) -> int | None:
-    """Return players.id for an exact name match, or None."""
-    if not name:
-        return None
-    return session.execute(
-        select(Player.id).where(Player.name == name)
-    ).scalar_one_or_none()
+def load_roster(session: Session, game_id: str) -> dict[int, str]:
+    """{player_id: name} for everyone in this game's box score. Matching
+    against the game rather than all of `players` keeps two players who share
+    a name from ever being confused."""
+    return dict(session.execute(
+        select(Player.id, Player.name)
+        .join(PlayerGameStats, PlayerGameStats.player_id == Player.id)
+        .where(PlayerGameStats.game_id == game_id)
+    ).all())
+
+
+def record_check(session: Session, game_id: str, outcome: str) -> None:
+    """Remember that we asked, and whether a report existed. Caller commits."""
+    session.execute(
+        pg_insert(L2MCheck)
+        .values(game_id=game_id, outcome=outcome)
+        .on_conflict_do_update(
+            index_elements=[L2MCheck.game_id],
+            set_={"outcome": outcome, "last_checked_at": func.now()},
+        )
+    )
 
 
 # ---------- ingest one game ----------
@@ -76,9 +92,11 @@ def resolve_player(session: Session, name: str | None) -> int | None:
 def ingest(
     session: Session, game_id: str
 ) -> tuple[L2MReport, list[tuple[dict, L2MCall]], dict] | None:
-    """Return (report, [(raw, call), ...], game_meta), or None if no L2M exists."""
+    """Return (report, [(raw, call), ...], game_meta), or None if no L2M exists.
+    Caller commits in BOTH cases: a None result still writes an l2m_checks row."""
     payload = fetch_l2m(game_id)
     if payload is None:
+        record_check(session, game_id, "no_report")
         return None
     game_meta = payload["game"][0]
     raw_calls = payload["l2m"]
@@ -99,6 +117,8 @@ def ingest(
     )
     session.add(report)
     session.flush()  # get report.id
+    record_check(session, game_id, "report")
+    roster = load_roster(session, game_id)
 
     paired: list[tuple[dict, L2MCall]] = []
     for c in raw_calls:
@@ -106,12 +126,13 @@ def ingest(
             l2m_report_id=report.id,
             period=c["PeriodName"],
             pc_time=c["PCTime"],
+            seconds_remaining=parse_pc_time(c["PCTime"]),
             call_type=c["CallType"],
             call_rating=c.get("CallRatingName") or None,
             committing_player_name=c.get("CP") or "",
             disadvantaged_player_name=c.get("DP") or "",
-            committing_player_id=resolve_player(session, c.get("CP")),
-            disadvantaged_player_id=resolve_player(session, c.get("DP")),
+            committing_player_id=match_player_id(c.get("CP"), roster),
+            disadvantaged_player_id=match_player_id(c.get("DP"), roster),
             pos_team_id=c["posTeamId"],
             team_id_in_favor=c.get("teamIdInFavor"),
             nba_comment=c.get("Comment") or "",
@@ -170,6 +191,7 @@ def main():
         for gid in GAME_IDS:
             result = ingest(session, gid)
             if result is None:
+                session.commit()
                 print(f"\n(no L2M report published for {gid})")
                 continue
             report, paired, game_meta = result

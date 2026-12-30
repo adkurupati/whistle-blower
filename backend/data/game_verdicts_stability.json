@@ -1,0 +1,1991 @@
+{
+  "model_name": "qwen2.5:3b-instruct-q4_K_M",
+  "prompt_version": "v2",
+  "pairs": [
+    {
+      "game_id": "0022400015",
+      "primary": {
+        "game_id": "0022400015",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 8.62,
+        "n_comments_considered": 179,
+        "n_comments_used": 17,
+        "positive_rate": 0.13200589970501475,
+        "category": "no_concern",
+        "confidence": 0.4,
+        "justification": "The comments do not present a clear, shared complaint about specific officiating incidents or named referees. They are mostly about the game score and some player takes.",
+        "evidence_kept": [
+          {
+            "comment_id": 11217,
+            "quote": "I understand him, those calls in the last 5 minutes were ridiculous"
+          },
+          {
+            "comment_id": 11222,
+            "quote": "Not going lie, watching this game live was freaking hell.. Buddy was clearly fouled but there was no call"
+          },
+          {
+            "comment_id": 10894,
+            "quote": "I usually hate these coach interviews during the game but that was pretty good. JJ couldn't the keep stern expression and cracked a smile for a little bit there before getting it back under control"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400015",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 8.72,
+        "n_comments_considered": 179,
+        "n_comments_used": 17,
+        "positive_rate": 0.13200589970501475,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "The comments do not present a clear or consistent issue regarding specific officiating incidents or named referees. Most are general complaints or unrelated to the game.",
+        "evidence_kept": [
+          {
+            "comment_id": 11128,
+            "quote": "This is a perfect example of the divide between casual fans and real NBA fans."
+          },
+          {
+            "comment_id": 11911,
+            "quote": "Disgusting game from the Ref."
+          },
+          {
+            "comment_id": 11150,
+            "quote": "Does anybody think that JJ who called some of the greatest legends in NBA history Plumbers and electricians will be actually be coaching the Lakers if Jerry West was still alive?"
+          },
+          {
+            "comment_id": 11246,
+            "quote": "Honestly, the referees have been atrocious."
+          },
+          {
+            "comment_id": 12165,
+            "quote": "Jesus Christ, you'd rather put a black screen at the end, instead of the statistics of the game. Can you fail more than that?"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 5,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400020",
+      "primary": {
+        "game_id": "0022400020",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 7.68,
+        "n_comments_considered": 45,
+        "n_comments_used": 17,
+        "positive_rate": 0.04912663755458515,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "The comments do not describe any specific incident or named referee that warrants a 'officiating_controversy' label. They are mostly about game scores, player performances, and jokes.",
+        "evidence_kept": [
+          {
+            "comment_id": 12725,
+            "quote": "Conley drawing a foul from his own teammate?? \ud83d\ude02"
+          },
+          {
+            "comment_id": 12985,
+            "quote": "Honestly, Ant would have scored more if he had gotten some calls earlier in the game"
+          },
+          {
+            "comment_id": 12929,
+            "quote": "that's some MJ shie right there, he pass than asked the ball again, move very quick to near the line and even the finisher."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400020",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 10.87,
+        "n_comments_considered": 45,
+        "n_comments_used": 17,
+        "positive_rate": 0.04912663755458515,
+        "category": "no_concern",
+        "confidence": 0.7,
+        "justification": "There are no specific complaints about any particular calls or incidents involving referees. The comments are mostly about player performances and team performance, with some minor disagreements about scoring plays.",
+        "evidence_kept": [
+          {
+            "comment_id": 12817,
+            "quote": "Haven\u2019t seen this many illegal screens since watching the 2017 warriors. Every screen sabonnis had in the 4th quarter comeback was an elbow, shoulder, or a shove"
+          },
+          {
+            "comment_id": 12462,
+            "quote": "5:24 what kinda call was that"
+          },
+          {
+            "comment_id": 12906,
+            "quote": "Kings color commentator is so obnoxious. Up there with Antonio Daniels of NOP for worst in the game."
+          },
+          {
+            "comment_id": 13027,
+            "quote": "Fox scored 60 And if fouls were called right that rebound where wolves pushed kings out of bounds with under 24 seconds left on the clock. Perfect for one in bound and fox around find out."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 4,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400032",
+      "primary": {
+        "game_id": "0022400032",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 4.15,
+        "n_comments_considered": 665,
+        "n_comments_used": 23,
+        "positive_rate": 0.30815569972196477,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "Comments are mostly about the game score and players, with no specific complaints about officiating or named referees.",
+        "evidence_kept": [
+          {
+            "comment_id": 13738,
+            "quote": "Those refs are the type to punch the player\u2620\ufe0f"
+          },
+          {
+            "comment_id": 14292,
+            "quote": "Starting today, the refs gonna treat FVV like Rasheed Wallace \ud83d\ude02"
+          },
+          {
+            "comment_id": 13740,
+            "quote": "The legendary refs.. \"don't cry big baby\".."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400032",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 7.82,
+        "n_comments_considered": 665,
+        "n_comments_used": 23,
+        "positive_rate": 0.30815569972196477,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no specific complaints about the officiating of any particular play or referee. The comments are mostly about player performances, box scores, and general opinions without focusing on officiating issues.",
+        "evidence_kept": [
+          {
+            "comment_id": 14024,
+            "quote": "Real Refs they didn\u2019t give a fucx."
+          },
+          {
+            "comment_id": 14251,
+            "quote": "The refs now are soft and very scared of the players"
+          },
+          {
+            "comment_id": 14364,
+            "quote": "Any player or coach guilty of intentional physical contact with an official shall automatically be suspended without pay for one game. A fine and/or longer period of suspension will result if circumstances so dictate."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400033",
+      "primary": {
+        "game_id": "0022400033",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 6.25,
+        "n_comments_considered": 47,
+        "n_comments_used": 9,
+        "positive_rate": 0.10173160173160173,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "The comments do not describe specific incidents or strongly-felt, concrete complaints about the officiating. They are mostly about player performances and jokes.",
+        "evidence_kept": [
+          {
+            "comment_id": 15607,
+            "quote": "The refs tried their best for the Nuggets lol .. didn't even called Tech on Jokic\ud83d\ude02\ud83d\ude02"
+          },
+          {
+            "comment_id": 15397,
+            "quote": "Why jokic did not get Technical for yelling at referee in last minute???"
+          }
+        ],
+        "mentioned_referee_ids": [
+          201638,
+          1830,
+          202053
+        ],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400033",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 5.08,
+        "n_comments_considered": 47,
+        "n_comments_used": 9,
+        "positive_rate": 0.10173160173160173,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no specific complaints about any particular referee or calls. The comments are mostly about the game score, players, and occasional jokes or observations.",
+        "evidence_kept": [
+          {
+            "comment_id": 15420,
+            "quote": "the damn game announcer sounded sad AF that his Denver Nuggets didn't pull off the comeback win. Really??!?!"
+          },
+          {
+            "comment_id": 15613,
+            "quote": "These refs SMH. SO much contacts but no foul given."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400037",
+      "primary": {
+        "game_id": "0022400037",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 5.89,
+        "n_comments_considered": 88,
+        "n_comments_used": 10,
+        "positive_rate": 0.06676783004552352,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no specific complaints about any particular referee, play, or incident. The comments are mostly about individual players and jokes.",
+        "evidence_kept": [
+          {
+            "comment_id": 16577,
+            "quote": "Everytime Ant goes for a layup \u201caye ref\u201d \ud83d\udc80\ud83e\udd23"
+          },
+          {
+            "comment_id": 16560,
+            "quote": "Dear NBA please put the Houston rockets broadcast commentary, they are soo much more entertaining than most commentators!!!!!"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400037",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 11.39,
+        "n_comments_considered": 88,
+        "n_comments_used": 10,
+        "positive_rate": 0.06676783004552352,
+        "category": "no_concern",
+        "confidence": 0.3,
+        "justification": "There are no specific complaints about refereeing incidents or named referees. The comments are mostly about the game score, players, and jokes.",
+        "evidence_kept": [
+          {
+            "comment_id": 17012,
+            "quote": "when he said he was gonna shoot the place up you\u2019re saying that to a 13-year-old near a 13-year-old what the hell is wrong with these people?"
+          },
+          {
+            "comment_id": 17102,
+            "quote": "Lavar is the definition of a crash out\ud83d\udd2b certified"
+          },
+          {
+            "comment_id": 17292,
+            "quote": "the fans trolling \ud83d\ude02"
+          },
+          {
+            "comment_id": 16658,
+            "quote": "Jabari needs more touches. His shooting percentage is improving. It\u2019s getting close to have to let Amen start in place of Jalen. Just have Amen shut down the other team\u2019s shooting guard. He\u2019s one of the best defenders I\u2019ve ever seen."
+          }
+        ],
+        "mentioned_referee_ids": [
+          201639,
+          201245,
+          1628480
+        ],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 4,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400143",
+      "primary": {
+        "game_id": "0022400143",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 20.4,
+        "n_comments_considered": 47,
+        "n_comments_used": 15,
+        "positive_rate": 0.038524590163934426,
+        "category": "no_concern",
+        "confidence": 0.4,
+        "justification": "There are no specific complaints about the officiating of any particular play or referee. The comments are mostly about the game score, players, and general observations.",
+        "evidence_kept": [
+          {
+            "comment_id": 18022,
+            "quote": "the ref immediately called a double dribble"
+          },
+          {
+            "comment_id": 17882,
+            "quote": "The both hands is when the line was crossed"
+          },
+          {
+            "comment_id": 18911,
+            "quote": "If the Raptors were against leFlop's team, they would have lost via FT from the refs. "
+          },
+          {
+            "comment_id": 18832,
+            "quote": "Has a ref ever called a foul for Gradey, ever?!! \ud83d\ude02"
+          },
+          {
+            "comment_id": 18989,
+            "quote": "RJ been balling the only negative is his free throws but at least he acknowledges it"
+          },
+          {
+            "comment_id": 18851,
+            "quote": "the Raptors need the court to go with these jerseys, they feel out of place without it, this and especially the home white version is my favorite NBA jerseys of all-time"
+          },
+          {
+            "comment_id": 18898,
+            "quote": "8:20 why did the refs not call a self pass on Sabonis he air balled the attempt at a putback \ud83d\ude02"
+          },
+          {
+            "comment_id": 19016,
+            "quote": "Fox complaining about that open airball to the ref \ud83d\ude02\ud83d\ude02\ud83d\ude02"
+          },
+          {
+            "comment_id": 19003,
+            "quote": "3:11 commentators falling for Sabonis flops \ud83d\ude44"
+          },
+          {
+            "comment_id": 18818,
+            "quote": "Keon tried to bait him but ngl the refs starting to give RJ the \u2b50\ufe0f treatment"
+          },
+          {
+            "comment_id": 18013,
+            "quote": "I genuinely would go complete no contact with my mother that\u2019s beyond foul"
+          },
+          {
+            "comment_id": 18799,
+            "quote": "Scuffle?? they was having a conversation that\u2019s it"
+          },
+          {
+            "comment_id": 18844,
+            "quote": "Question: If Jokic is a bad defender, why does basketball reference have his defense rated higher than anyone on our team?"
+          },
+          {
+            "comment_id": 18809,
+            "quote": "That \ud83d\udc4f wasn't \ud83d\udc4f a \ud83d\udc4f scuffle. Stop it."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 14,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400143",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 23.5,
+        "n_comments_considered": 47,
+        "n_comments_used": 15,
+        "positive_rate": 0.038524590163934426,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "The comments do not contain multiple specific complaints about the same incident, player, or referee. They are mostly about the game score, players, and general opinions.",
+        "evidence_kept": [
+          {
+            "comment_id": 18556,
+            "quote": "Shaming fans should be a crime."
+          },
+          {
+            "comment_id": 19014,
+            "quote": "RJ Barrett really wants to play with Cooper Flag! He tried his damn best to tank it! \ud83d\ude02"
+          },
+          {
+            "comment_id": 17882,
+            "quote": "The both hands is when the line was crossed"
+          },
+          {
+            "comment_id": 18743,
+            "quote": "Trash to do that where kids are. Then will say \"why cant I find a decent guy\""
+          },
+          {
+            "comment_id": 19053,
+            "quote": "Kyle Draper on call"
+          },
+          {
+            "comment_id": 18980,
+            "quote": "Anyone else hate hearing hitting a 3 from a diffrent province? Not entertaining or amusing at all, come up with something better, or just say a 3."
+          },
+          {
+            "comment_id": 18948,
+            "quote": "It wasn't tipped, yeah? :)"
+          },
+          {
+            "comment_id": 18818,
+            "quote": "Keon tried to bait him but ngl the refs starting to give RJ the \u2b50\ufe0f treatment"
+          },
+          {
+            "comment_id": 18998,
+            "quote": "Kings fan Die Hard but I have to say I did like those jerseys for the Raptors were a nice call back I wish the Kings would do it with their black and purple 2002"
+          },
+          {
+            "comment_id": 18813,
+            "quote": "Not a scuffle. A brief instigation on Ellis\u2019 part and RJ explaining why he shouldn\u2019t be playing with him like he\u2019s a chump. Just a politicking"
+          },
+          {
+            "comment_id": 18851,
+            "quote": "the Raptors need the court to go with these jerseys, they feel out of place without it, this and especially the home white version is my favorite NBA jerseys of all-time"
+          },
+          {
+            "comment_id": 18813,
+            "quote": "Not a scuffle. A brief instigation on Ellis\u2019 part and RJ explaining why he shouldn\u2019t be playing with him like he\u2019s a chump. Just a politicking"
+          },
+          {
+            "comment_id": 18832,
+            "quote": "Has a ref ever called a foul for Gradey, ever?!! \ud83d\ude02"
+          }
+        ],
+        "mentioned_referee_ids": [
+          101283,
+          203054,
+          203593
+        ],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 13,
+          "non_verbatim_quotes": 2,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400158",
+      "primary": {
+        "game_id": "0022400158",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 9.29,
+        "n_comments_considered": 42,
+        "n_comments_used": 6,
+        "positive_rate": 0.038112522686025406,
+        "category": "officiating_controversy",
+        "confidence": 0.8,
+        "justification": "Comments [20047], [20135], and [20828] all mention specific incidents and referees, indicating a strong disagreement about the officiating. [20047] criticizes Jay Huff's foul calls, [20135] accuses the refs of cheating, and [20828] mentions Ashley Moyer-Gleich's handling of Memphis players. These comments clearly point to a specific incident involving Ashley Moyer-Gleich and the foul calls made by the refs.",
+        "evidence_kept": [
+          {
+            "comment_id": 20047,
+            "quote": "So we're just not gonna play Jay Huff? The guy who's been saving our assets the last 2 games?"
+          },
+          {
+            "comment_id": 20135,
+            "quote": "the refs was cheating like a mf! Memphis shoulda won that one jack"
+          },
+          {
+            "comment_id": 20828,
+            "quote": "And that's WITH the refs letting him get thrown around like a rag doll. Absolute shame"
+          }
+        ],
+        "mentioned_referee_ids": [
+          1628953
+        ],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400158",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 5.88,
+        "n_comments_considered": 42,
+        "n_comments_used": 6,
+        "positive_rate": 0.038112522686025406,
+        "category": "no_concern",
+        "confidence": 0.1,
+        "justification": "There are no specific complaints about any calls or referees. The comments are mostly about the game score, player performances, and general opinions.",
+        "evidence_kept": [
+          {
+            "comment_id": 20749,
+            "quote": "They couldn\u2019t stop him, so they started being physical."
+          },
+          {
+            "comment_id": 20717,
+            "quote": "He was decent but when your highlight reel fits on a short I'm not exactly giving him mad props at the NBA level"
+          },
+          {
+            "comment_id": 21032,
+            "quote": "Racism exist in NBA."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400169",
+      "primary": {
+        "game_id": "0022400169",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 18.19,
+        "n_comments_considered": 53,
+        "n_comments_used": 15,
+        "positive_rate": 0.03635116598079561,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "There are no specific complaints about any calls or incidents involving named referees. The comments are mostly about players and their performances, with some jokes and observations.",
+        "evidence_kept": [
+          {
+            "comment_id": 21161,
+            "quote": "Yeah I think it\u2019s called basketball and that\u2019s Michael Yordan  LeBron: What u talking bout man?"
+          },
+          {
+            "comment_id": 21155,
+            "quote": "Tatum just trying to prove he didn\u2019t foul \ud83d\ude02\ud83d\ude02\ud83d\ude02"
+          },
+          {
+            "comment_id": 21978,
+            "quote": "Holland traveled to Detroit and back on that layup, how did they not call that lmao \ud83d\ude02"
+          },
+          {
+            "comment_id": 21148,
+            "quote": "\u201cWatch this\u201d  Immediately commits an offensive foul."
+          },
+          {
+            "comment_id": 22067,
+            "quote": "He is such an underrated player reminds me of paolo banchero both were high picks but never gets talked about"
+          },
+          {
+            "comment_id": 22110,
+            "quote": "And it was a foul"
+          },
+          {
+            "comment_id": 22031,
+            "quote": "I can't count the number of times Melo got hacked and there was no call."
+          },
+          {
+            "comment_id": 22039,
+            "quote": "\u201cYES YES ITS OVER!!!\u201d  Is a fair reaction from a man watching a hornets pistons game"
+          },
+          {
+            "comment_id": 23525,
+            "quote": "When basketball was basketball, before they started blatantly showing us how rigged it is"
+          },
+          {
+            "comment_id": 22037,
+            "quote": "not stew and paul reed on the court for the last possession was an abomination. holy shit, what was JB thinking?"
+          },
+          {
+            "comment_id": 23516,
+            "quote": "Who is that in the background in unnecessarily taking the Lord\u2019s name in vain?"
+          },
+          {
+            "comment_id": 23304,
+            "quote": "Rondo so underrated, people was actually trying to argue him and Jennings"
+          },
+          {
+            "comment_id": 22076,
+            "quote": "Hell of a play by Miller. He really made up for that turnover earlier. Idk why Grant Williams is getting flak for taking that shot. He had a good look, and it just rimmed out. Tough loss for the Pistons fresh off of beatong the Lakers. They should've boxed out better on that last play."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 13,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400169",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 5.53,
+        "n_comments_considered": 53,
+        "n_comments_used": 15,
+        "positive_rate": 0.03635116598079561,
+        "category": "no_concern",
+        "confidence": 0.4,
+        "justification": "There are no specific complaints about the officiating of a particular play or referee. The comments are mostly about the game score and players.",
+        "evidence_kept": [
+          {
+            "comment_id": 22039,
+            "quote": "YES YES ITS OVER!!!"
+          },
+          {
+            "comment_id": 22023,
+            "quote": "The hornets announcer is the he most annoying announcer I've ever heard"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400205",
+      "primary": {
+        "game_id": "0022400205",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 7.34,
+        "n_comments_considered": 20,
+        "n_comments_used": 6,
+        "positive_rate": 0.07936507936507936,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "The comments do not describe specific officiating incidents or strongly disagree with calls. They are mostly about the game score and player performances.",
+        "evidence_kept": [
+          {
+            "comment_id": 24433,
+            "quote": "That successful challenge for hornets in OT was just a bad call"
+          },
+          {
+            "comment_id": 24446,
+            "quote": "Its different when its not hornet announcer lol"
+          },
+          {
+            "comment_id": 24616,
+            "quote": "Who cares about the Hornets, it's all about the Hornet's announcer"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400205",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 8.42,
+        "n_comments_considered": 20,
+        "n_comments_used": 6,
+        "positive_rate": 0.07936507936507936,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "The comments do not describe a specific incident, named referee, or strongly felt complaint about the officiating. They are mostly about the final score and player performances.",
+        "evidence_kept": [
+          {
+            "comment_id": 24493,
+            "quote": "Not fair lamelo had a decent dunk at the end to win the game but that called foul and overturned it"
+          },
+          {
+            "comment_id": 24643,
+            "quote": "Yup. It\u2019s official People who hate on Lamelo are just haters"
+          },
+          {
+            "comment_id": 24616,
+            "quote": "Who cares about the Hornets, it's all about the Hornet's announcer"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 2,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400230",
+      "primary": {
+        "game_id": "0022400230",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 12.27,
+        "n_comments_considered": 72,
+        "n_comments_used": 17,
+        "positive_rate": 0.16901408450704225,
+        "category": "no_concern",
+        "confidence": 0.3,
+        "justification": "The comments do not present a clear, shared complaint about a specific incident, play, or named referee. Most are box-score chatter or jokes unrelated to the whistles.",
+        "evidence_kept": [
+          {
+            "comment_id": 25121,
+            "quote": "That missed call on RJ is terrible omg \ud83d\ude2d"
+          },
+          {
+            "comment_id": 25122,
+            "quote": "Raptors always get the worst calls stg"
+          },
+          {
+            "comment_id": 25171,
+            "quote": "Early season game of the year candidate. Tatum called game."
+          },
+          {
+            "comment_id": 25293,
+            "quote": "P\u00f6ltl got fouled towards the end of 4th quarter around 20 seconds left of regulation or so by Tatum reaching his arm around him and pulling him down. Another missed call that leads to a loss for the team that should\u2019ve gotten free throws. Refs \ud83e\udd1d Celtics!"
+          }
+        ],
+        "mentioned_referee_ids": [
+          203593,
+          202041,
+          1628481
+        ],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 4,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400230",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 10.34,
+        "n_comments_considered": 72,
+        "n_comments_used": 17,
+        "positive_rate": 0.16901408450704225,
+        "category": "no_concern",
+        "confidence": 0.4,
+        "justification": "The comments do not consistently point to a specific incident or referee, and most are discussing general game dynamics or player performance.",
+        "evidence_kept": [
+          {
+            "comment_id": 25135,
+            "quote": "Refs have been screwing with the raptors when they\u2019re in close games this season, It\u2019s clear as day"
+          },
+          {
+            "comment_id": 25123,
+            "quote": "What is even worse than this to me is the fact that 4 missed free throws were missed in the clutch. It's hard to find excuses for that"
+          },
+          {
+            "comment_id": 25121,
+            "quote": "That missed call on RJ is terrible omg \ud83d\ude2d"
+          },
+          {
+            "comment_id": 25401,
+            "quote": "Holy F-in' hell! How much did the refs have ridin' on the Raptors 2nite?"
+          },
+          {
+            "comment_id": 25273,
+            "quote": "Tatums passing is very good. Really not talked about."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 5,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400251",
+      "primary": {
+        "game_id": "0022400251",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 8.42,
+        "n_comments_considered": 112,
+        "n_comments_used": 10,
+        "positive_rate": 0.1306884480746791,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "The comments do not contain multiple specific complaints about the same incident, player, or referee. Most are about the game's outcome and specific player performances.",
+        "evidence_kept": [
+          {
+            "comment_id": 26044,
+            "quote": "Warriors deserved this loss no need to blame the refs."
+          },
+          {
+            "comment_id": 26040,
+            "quote": "Warriors' loss is more on self inflicted due to the missed freethrows, turnovers, and whoever is assigned to guard Powell didn't do it."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400251",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 9.96,
+        "n_comments_considered": 112,
+        "n_comments_used": 10,
+        "positive_rate": 0.1306884480746791,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "The comments do not describe specific incidents or named referees, and the complaints are scattered and mostly unrelated to the officiating.",
+        "evidence_kept": [
+          {
+            "comment_id": 27881,
+            "quote": "Stackhouse needs to be talked about for his defensive influence."
+          },
+          {
+            "comment_id": 26400,
+            "quote": "They lost to clippers again lmao. How does golden state have crazy turnovers and free throw misses when they played the clippers this season?"
+          },
+          {
+            "comment_id": 25583,
+            "quote": "Harden turning into one of the best playmakers in the 2nd half of his career isn't talked about enough"
+          },
+          {
+            "comment_id": 25931,
+            "quote": "wtf no foul in curry"
+          },
+          {
+            "comment_id": 25585,
+            "quote": "That portion of the game where Golden State decided not to guard Powell...that was super cool. Dude is on fire...let's keep leaving him open for 3 \ud83d\ude02"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 5,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400260",
+      "primary": {
+        "game_id": "0022400260",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 13.61,
+        "n_comments_considered": 115,
+        "n_comments_used": 7,
+        "positive_rate": 0.09787234042553192,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "The comments do not contain any specific complaints about officiating incidents or named referees. They are mostly about the game score, player performances, and comments about announcers.",
+        "evidence_kept": [
+          {
+            "comment_id": 28094,
+            "quote": "That's not a step back three, nor a fadeaway three, that's Run-Away-Three.  Edited That move is totally legal, he should trademark it."
+          },
+          {
+            "comment_id": 28096,
+            "quote": "Nah this is legit one of the craziest moves I\u2019ve ever seen I fucking love watching Lamelo play"
+          },
+          {
+            "comment_id": 28073,
+            "quote": "As a pistons fan these Hornets announcers are annoying lol They talk down about the Pistons as if they're the commentators of the Celtics. Take it easy on Detroit guys, you're the freaking Hornets."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 1,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400260",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 9.68,
+        "n_comments_considered": 115,
+        "n_comments_used": 7,
+        "positive_rate": 0.09787234042553192,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "There are no specific complaints about any particular referee or incident. The comments are mostly about the game score, player performances, and commentary style.",
+        "evidence_kept": [
+          {
+            "comment_id": 28658,
+            "quote": "He does this against nobodies. Show me a clip with a solid defender"
+          },
+          {
+            "comment_id": 28513,
+            "quote": "I would have called traveling"
+          },
+          {
+            "comment_id": 27953,
+            "quote": "5:24 Melo got a WWE Pop from the crowd and the announcer."
+          },
+          {
+            "comment_id": 28781,
+            "quote": "It may be legal, but 30 years ago that's likely a double dribble."
+          },
+          {
+            "comment_id": 28073,
+            "quote": "As a pistons fan these Hornets announcers are annoying lol They talk down about the Pistons as if they're the commentators of the Celtics. Take it easy on Detroit guys, you're the freaking Hornets."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 5,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400279",
+      "primary": {
+        "game_id": "0022400279",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 7.94,
+        "n_comments_considered": 3,
+        "n_comments_used": 3,
+        "positive_rate": 0.034482758620689655,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "Comments do not discuss officiating or specific plays, focusing on player statistics and comments unrelated to the game's outcome.",
+        "evidence_kept": [
+          {
+            "comment_id": 30526,
+            "quote": "How does the commentator not acknowledge that come on now 21 assists"
+          },
+          {
+            "comment_id": 30602,
+            "quote": "Ben looked bad offensively but his rebounding is top tier"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400279",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 7.99,
+        "n_comments_considered": 3,
+        "n_comments_used": 3,
+        "positive_rate": 0.034482758620689655,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "Comments do not discuss any specific officiating incidents or complaints about the referees. They focus on player performance and draft night comparisons.",
+        "evidence_kept": [
+          {
+            "comment_id": 30526,
+            "quote": "How does the commentator not acknowledge that come on now 21 assists"
+          },
+          {
+            "comment_id": 30602,
+            "quote": "Ben looked bad offensively but his rebounding is top tier"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400299",
+      "primary": {
+        "game_id": "0022400299",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 13.05,
+        "n_comments_considered": 35,
+        "n_comments_used": 6,
+        "positive_rate": 0.10606060606060606,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no comments that specifically complain about a specific incident, player, or referee. The comments are mostly about the game score, player performances, and announcer errors.",
+        "evidence_kept": [
+          {
+            "comment_id": 30616,
+            "quote": "Wtf this is national TV game and the announcer messed up 3 different players names like completely called them the wrong person. Shame on you"
+          },
+          {
+            "comment_id": 30641,
+            "quote": "Why did Steve Kerr call a timeout on that jump ball?"
+          },
+          {
+            "comment_id": 30941,
+            "quote": "Team refs or team wade??"
+          },
+          {
+            "comment_id": 30936,
+            "quote": "words cannot describe how annoying i find the hornets announcer"
+          },
+          {
+            "comment_id": 30940,
+            "quote": "Ill come back when AI can say his name properly. Wtf lol"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 5,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400299",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 13.31,
+        "n_comments_considered": 35,
+        "n_comments_used": 6,
+        "positive_rate": 0.10606060606060606,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "None of the comments discuss specific officiating incidents or controversies. They focus on coaches and players.",
+        "evidence_kept": [
+          {
+            "comment_id": 30936,
+            "quote": "words cannot describe how annoying i find the hornets announcer"
+          },
+          {
+            "comment_id": 30762,
+            "quote": "Kerr must be out.Poor coaching"
+          },
+          {
+            "comment_id": 30899,
+            "quote": "As i always telling you guys.steve kerr are sucks as a coach.when he become a great coach i dont remember! He look like a great coach because of his tons of good players.but observe him if someone of his star players are injured most of the time they lost! They blowout big leads how many times!"
+          },
+          {
+            "comment_id": 30898,
+            "quote": "I\u2019m now convinced that Steve Kerr is one of the most fraudulent coaches in history"
+          },
+          {
+            "comment_id": 30940,
+            "quote": "Ill come back when AI can say his name properly. Wtf lol"
+          },
+          {
+            "comment_id": 30941,
+            "quote": "Team refs or team wade??"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 6,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022400300",
+      "primary": {
+        "game_id": "0022400300",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 11.53,
+        "n_comments_considered": 23,
+        "n_comments_used": 6,
+        "positive_rate": 0.15333333333333332,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "Comments do not consistently describe a specific incident or strongly complain about a named referee or play. Most are about the score or player performances.",
+        "evidence_kept": [
+          {
+            "comment_id": 30962,
+            "quote": "@8:18 - The announcer yelled the exact opposite thing I yelled at that moment. Made it even better\ud83d\ude02\ud83d\ude02 GG Hawks"
+          },
+          {
+            "comment_id": 31059,
+            "quote": "Bad officials, bad game, late calls so stupid"
+          },
+          {
+            "comment_id": 31082,
+            "quote": "clear foul on micic refs suck"
+          },
+          {
+            "comment_id": 31051,
+            "quote": "Definitely should've had the Hornets commentators instead, way more exciting"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 4,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022400300",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 11.18,
+        "n_comments_considered": 23,
+        "n_comments_used": 6,
+        "positive_rate": 0.15333333333333332,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no specific complaints about the officiating incidents or named referees. The comments are mostly about the game score, player performances, and commentary quality.",
+        "evidence_kept": [
+          {
+            "comment_id": 31074,
+            "quote": "I've seen livelier crowds outside a bank on payday"
+          },
+          {
+            "comment_id": 30964,
+            "quote": "Deandre with the and 1 refs didn\u2019t call at the end was hilarious. Ball don\u2019t lie"
+          },
+          {
+            "comment_id": 30957,
+            "quote": "Hornets commentator always delivers"
+          },
+          {
+            "comment_id": 30993,
+            "quote": "8:14 this is one of the funniest commentator moments ive ever heard"
+          },
+          {
+            "comment_id": 31066,
+            "quote": "1:38 You're 7 feet tall, caught a lob under the rim with the defender trailing you and you pass it back to a guy on the 3 point line. wtf is going on in this sport?"
+          },
+          {
+            "comment_id": 31051,
+            "quote": "Definitely should've had the Hornets commentators instead, way more exciting"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 6,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022500687",
+      "primary": {
+        "game_id": "0022500687",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 7.99,
+        "n_comments_considered": 125,
+        "n_comments_used": 12,
+        "positive_rate": 0.22686025408348456,
+        "category": "no_concern",
+        "confidence": 0.1,
+        "justification": "There are no clear complaints about specific incidents or refereeing calls. Most comments are about the game score, player performances, or general opinions.",
+        "evidence_kept": [
+          {
+            "comment_id": 5474,
+            "quote": "Normal foul, stop enabling these crybabies."
+          },
+          {
+            "comment_id": 5447,
+            "quote": "This would be a common foul in the 80's"
+          },
+          {
+            "comment_id": 5552,
+            "quote": "Please Raptors, if you foul, foul hard. Stop letting teams get and 1s...."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022500687",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 8.64,
+        "n_comments_considered": 125,
+        "n_comments_used": 12,
+        "positive_rate": 0.22686025408348456,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "The comments do not describe a specific incident or named referee, and the complaints are scattered and mostly unrelated to the officiating. There is no clear consensus on a particular issue or named official.",
+        "evidence_kept": [
+          {
+            "comment_id": 5779,
+            "quote": "wtf is that call on Ochai"
+          },
+          {
+            "comment_id": 5820,
+            "quote": "he's done that exact same move to other players. This is becoming a pattern"
+          },
+          {
+            "comment_id": 5493,
+            "quote": "do you feel in charge?"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022500688",
+      "primary": {
+        "game_id": "0022500688",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 8.99,
+        "n_comments_considered": 56,
+        "n_comments_used": 12,
+        "positive_rate": 0.07207207207207207,
+        "category": "no_concern",
+        "confidence": 0.6,
+        "justification": "The comments do not describe specific incidents or complaints about the referees. They are mostly about the game score, players, and commentators.",
+        "evidence_kept": [
+          {
+            "comment_id": 6424,
+            "quote": "Them commentators pissed me off. Most of the video, you didn\u2019t hear anything about the actual game being played."
+          },
+          {
+            "comment_id": 6075,
+            "quote": "Did that announcer just call the referee an umpire"
+          },
+          {
+            "comment_id": 6437,
+            "quote": "Not the commentator saying stat padding towards LeBron \ud83d\ude02"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022500688",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 12.88,
+        "n_comments_considered": 56,
+        "n_comments_used": 12,
+        "positive_rate": 0.07207207207207207,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no comments that describe specific incidents, complain about the same referee, or strongly disagree with the officiating. The comments are mostly about player performances and unrelated to the officiating.",
+        "evidence_kept": [
+          {
+            "comment_id": 6728,
+            "quote": "Yawn, call me when they win a game against a contender\u2026 bottom feeders\u2026"
+          },
+          {
+            "comment_id": 6215,
+            "quote": "Rui hachimura return to his former team"
+          },
+          {
+            "comment_id": 6275,
+            "quote": "nba didn't even post the dunks by Lebron James. You it was Jordan or one of his fans who made this highlight video"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 2,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022500689",
+      "primary": {
+        "game_id": "0022500689",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 12.7,
+        "n_comments_considered": 49,
+        "n_comments_used": 9,
+        "positive_rate": 0.08006535947712418,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no comments that describe specific officiating incidents or complaints about the referees. The comments are mostly about the game score, player performances, and general basketball discussions.",
+        "evidence_kept": [
+          {
+            "comment_id": 7219,
+            "quote": "Coming from a guy who intentionally missed a shot to add a rebound to get a triple double."
+          },
+          {
+            "comment_id": 7255,
+            "quote": "Unless the clock says 00:00, the games not over. Let him shoot the ball if he wants to, stop whining. You got blown out anyway, doesn't matter."
+          },
+          {
+            "comment_id": 7147,
+            "quote": "It\u2019s called sportsmanship, never run up the score when the game has been decided!!!"
+          },
+          {
+            "comment_id": 7136,
+            "quote": "Why do players always pretend like they have to care when someone scores a basket at the end of the game? Who gives asf. The rule is unwritten for a reason. Basketball is about getting buckets till the end"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 4,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022500689",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 9.85,
+        "n_comments_considered": 49,
+        "n_comments_used": 9,
+        "positive_rate": 0.08006535947712418,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "There are no specific complaints about any particular referee or play. The comments are mostly about the game score, players, and general observations.",
+        "evidence_kept": [
+          {
+            "comment_id": 7016,
+            "quote": "Look back what u have done to get the Rebound"
+          },
+          {
+            "comment_id": 7238,
+            "quote": "I love Russ and I respect he gave dude the opportunity to explain because I cm tell it wasn\u2019t trying to disrespect great ending to the situation"
+          },
+          {
+            "comment_id": 6903,
+            "quote": "The Camera man dropped the ball on that one. Cover the actual game until it's officially over"
+          },
+          {
+            "comment_id": 7270,
+            "quote": "It was awesome to see the refs step aside and let them discuss basketball etiquette"
+          },
+          {
+            "comment_id": 7049,
+            "quote": "Im getting tired of them with that,win the fucking game and you wouldn't have to worry about that \ud83d\ude02"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 5,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022500690",
+      "primary": {
+        "game_id": "0022500690",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 9.63,
+        "n_comments_considered": 6,
+        "n_comments_used": 4,
+        "positive_rate": 0.0410958904109589,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no comments that specifically complain about the officiating or name any particular referee or play. The comments are mostly about the game score and players.",
+        "evidence_kept": [
+          {
+            "comment_id": 7360,
+            "quote": "Why do Nba officials hate Karl Anthony-Towns so much? They NEVER call fouls on the poor guy."
+          },
+          {
+            "comment_id": 7392,
+            "quote": "Michell and Towns having a little argument, at the end?"
+          },
+          {
+            "comment_id": 7431,
+            "quote": "We can no longer say oh they beating low tier teams this the nba for a reason and theses so. Called low tier teams beat the high tier so good win for my hometown team"
+          },
+          {
+            "comment_id": 7473,
+            "quote": "It has to do with Turbo's injury, it drags the whole mentality of the team. I hope Deni will come back soon."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 4,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022500690",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 6.95,
+        "n_comments_considered": 6,
+        "n_comments_used": 4,
+        "positive_rate": 0.0410958904109589,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no specific complaints about the officiating, and the comments are mostly about the game score and players.",
+        "evidence_kept": [
+          {
+            "comment_id": 7371,
+            "quote": "kat n mitch arguing kat call him a ho3 aaahh ninja LOL"
+          },
+          {
+            "comment_id": 7473,
+            "quote": "It has to do with Turbo's injury, it drags the whole mentality of the team. I hope Deni will come back soon."
+          },
+          {
+            "comment_id": 7360,
+            "quote": "Legit question: Why do Nba officials hate Karl Anthony-Towns so much? They NEVER call fouls on the poor guy."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022500691",
+      "primary": {
+        "game_id": "0022500691",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 8.42,
+        "n_comments_considered": 5,
+        "n_comments_used": 5,
+        "positive_rate": 0.07692307692307693,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no comments that describe specific incidents, named referees, or strongly felt complaints about the officiating. The comments are mostly about player performance and box-score details.",
+        "evidence_kept": [
+          {
+            "comment_id": 7533,
+            "quote": "you cant tell me that wasn't a full foul"
+          },
+          {
+            "comment_id": 7529,
+            "quote": "Memphis Grizzlies In A Word #Rebulid"
+          },
+          {
+            "comment_id": 7524,
+            "quote": "Starting 5 forwards is absolute insanity. Jose and Missi need to start while Bey and Queen come off the bench"
+          },
+          {
+            "comment_id": 7544,
+            "quote": "Queen lowkey pulled two Shamgods in one game"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 4,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022500691",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 9.44,
+        "n_comments_considered": 5,
+        "n_comments_used": 5,
+        "positive_rate": 0.07692307692307693,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "The comments do not contain specific complaints about officiating or named referees. They are mostly about player performance and jokes.",
+        "evidence_kept": [
+          {
+            "comment_id": 7524,
+            "quote": "Starting 5 forwards is absolute insanity. Jose and Missi need to start while Bey and Queen come off the bench"
+          },
+          {
+            "comment_id": 7544,
+            "quote": "Queen lowkey pulled two Shamgods in one game"
+          },
+          {
+            "comment_id": 7559,
+            "quote": "I said it before they do this thing we\u2019re Zion gets most touches on one half and he ends with like 20 then they ran the ball threw someone else which is dumb if ur getting 20 a half just let him get as much shot attempts as he wants"
+          },
+          {
+            "comment_id": 7533,
+            "quote": "you cant tell me that wasn't a full foul"
+          },
+          {
+            "comment_id": 7529,
+            "quote": "Memphis Grizzlies In A Word #Rebulid"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 5,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022500693",
+      "primary": {
+        "game_id": "0022500693",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 7.45,
+        "n_comments_considered": 41,
+        "n_comments_used": 12,
+        "positive_rate": 0.12462006079027356,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "The comments do not describe specific incidents or named referees, and the complaints are scattered and mostly about the game's outcome rather than officiating issues.",
+        "evidence_kept": [
+          {
+            "comment_id": 7577,
+            "quote": "Refs are a fucking joke. Cavs had one free throw 40 minutes into the game..while Phoenix was mugging them all night."
+          },
+          {
+            "comment_id": 7576,
+            "quote": "Refs r awful"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022500693",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 24.38,
+        "n_comments_considered": 41,
+        "n_comments_used": 12,
+        "positive_rate": 0.12462006079027356,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no comments that describe specific incidents, complain about the same referee, or strongly disagree with the officiating. The comments are mostly about player performance and coaches, with some jokes and observations.",
+        "evidence_kept": [
+          {
+            "comment_id": 7782,
+            "quote": "Resign Bol and give him more of a shot or trade him to the pelicans and let him and Zion run shi cause y\u2019all just playin that man wrong."
+          },
+          {
+            "comment_id": 7574,
+            "quote": "Unsportsmanlike Conduct on the Head Coach of Cleveland Cavaliers for not going back to the sideline of the basketball court. Therefore, he's been ejected from the game indefinitely!"
+          },
+          {
+            "comment_id": 7645,
+            "quote": "Holy shit, we finally got a good nickname for the Arena: The MMC!"
+          },
+          {
+            "comment_id": 7572,
+            "quote": "suns had 19 fouls to the Cavs 17 lmao on that play specifically Colin barely touched him they already called the most baby shii possible so"
+          },
+          {
+            "comment_id": 7729,
+            "quote": "Refs let the suns play bully ball but once the cavs matched their physicality whistles were blown way to get carried and bailed by the zebras"
+          },
+          {
+            "comment_id": 7615,
+            "quote": "lol all the so called \u201cexperts\u201d who had us winning under 30 games before the season started"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 6,
+          "non_verbatim_quotes": 6,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022500694",
+      "primary": {
+        "game_id": "0022500694",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 8.18,
+        "n_comments_considered": 11,
+        "n_comments_used": 10,
+        "positive_rate": 0.044715447154471545,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no specific complaints about the officiating or named incidents. The comments are mostly about player performances and team strategies.",
+        "evidence_kept": [
+          {
+            "comment_id": 7902,
+            "quote": "Boler said the wrong nets player\u2019s name like 3 times"
+          },
+          {
+            "comment_id": 8100,
+            "quote": "Dam instead of going after their product they pick Paul George? Out of all people PG? Really? NBA is some bs to protect this i rub and blow my hands all the time in hot ass L.A. lookin mf....Gtfoh with this bullshit get that PED mf LeFiend James"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022500694",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 7.36,
+        "n_comments_considered": 11,
+        "n_comments_used": 10,
+        "positive_rate": 0.044715447154471545,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no specific complaints about officiating incidents or named referees. The comments are mostly about players and do not mention any specific calls or controversies.",
+        "evidence_kept": [
+          {
+            "comment_id": 7912,
+            "quote": "You can't make it through a ten minute highlight reel without hearing Bolerjack miss at least five calls."
+          },
+          {
+            "comment_id": 7902,
+            "quote": "Boler said the wrong nets player\u2019s name like 3 times"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 1,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022500695",
+      "primary": {
+        "game_id": "0022500695",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 7.43,
+        "n_comments_considered": 177,
+        "n_comments_used": 13,
+        "positive_rate": 0.20344827586206896,
+        "category": "no_concern",
+        "confidence": 0.0,
+        "justification": "There are no specific complaints about the officiating of any particular play or referee. The comments are mostly about the game score, player performances, and jokes unrelated to the officiating.",
+        "evidence_kept": [
+          {
+            "comment_id": 8450,
+            "quote": "Why the hell are people taking my comment seriously? \ud83d\ude05 It was just a joke."
+          },
+          {
+            "comment_id": 8172,
+            "quote": "15:00 \"Who call all these baby fouls, cmon.\" \ud83d\ude02\ud83d\ude02\ud83d\ude02\ud83d\ude02"
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 2,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022500695",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 11.85,
+        "n_comments_considered": 177,
+        "n_comments_used": 13,
+        "positive_rate": 0.20344827586206896,
+        "category": "no_concern",
+        "confidence": 0.4,
+        "justification": "The comments do not describe specific incidents or named referees, and most are unrelated to officiating. There is little to no substantive complaint about the calls.",
+        "evidence_kept": [
+          {
+            "comment_id": 8908,
+            "quote": "That\u2019s the kind of shit that gets you laughed out of MSG"
+          },
+          {
+            "comment_id": 8583,
+            "quote": "Clearly he was ab to try to make an outlet"
+          },
+          {
+            "comment_id": 8158,
+            "quote": "That's a play on, no foul"
+          },
+          {
+            "comment_id": 8245,
+            "quote": "The only concern i see with PWat is at certain moments he plays too aggressive that he either loses control resulting in a TO or he fouls. Twice already, once in this game, and the other in the previous game he fouled a three point shot."
+          },
+          {
+            "comment_id": 8388,
+            "quote": "Y'all forgetting that bogus 3 point foul called on Jordan which basically stopped the clippers momentum so y'all thank the referees for that one."
+          },
+          {
+            "comment_id": 8437,
+            "quote": "HaRdeN GrAbBeD HiS HeAd iM NoT SuRe hE gOT hIt ThErE."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 6,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    },
+    {
+      "game_id": "0022500696",
+      "primary": {
+        "game_id": "0022500696",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 14.53,
+        "n_comments_considered": 252,
+        "n_comments_used": 27,
+        "positive_rate": 0.13884297520661157,
+        "category": "officiating_controversy",
+        "confidence": 0.8,
+        "justification": "Several comments specifically mention referee J.T. Orr and Tony Brothers, complaining about their handling of fouls and defensive plays. This indicates a clear and shared target of specific officiating issues.",
+        "evidence_kept": [
+          {
+            "comment_id": 5383,
+            "quote": "At what point does this terrible racist referee put his hand in poor victim draymond's face?"
+          },
+          {
+            "comment_id": 5250,
+            "quote": "So a black ref can do it, Right?"
+          },
+          {
+            "comment_id": 5385,
+            "quote": "Wow, I first saw the interview with Green where he said ref had put his hand in his face. Then came here to watch the video. After watching this, Green owes this ref an apology."
+          }
+        ],
+        "mentioned_referee_ids": [
+          202037,
+          1146
+        ],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 3,
+          "invalid_referees": 0
+        }
+      },
+      "stability": {
+        "game_id": "0022500696",
+        "model_name": "qwen2.5:3b-instruct-q4_K_M",
+        "prompt_version": "v2",
+        "json_valid": true,
+        "retried": false,
+        "seconds": 9.4,
+        "n_comments_considered": 252,
+        "n_comments_used": 27,
+        "positive_rate": 0.13884297520661157,
+        "category": "no_concern",
+        "confidence": 0.2,
+        "justification": "There are no specific complaints about the officiating, and the comments are mostly about the game score, players, and general observations. There is no strong consensus about specific incidents or named referees.",
+        "evidence_kept": [
+          {
+            "comment_id": 4349,
+            "quote": "Mavs reaction flight pls"
+          },
+          {
+            "comment_id": 4729,
+            "quote": "wait until next game and say the same thing when he's pushing and shoving \ud83d\ude02"
+          },
+          {
+            "comment_id": 4098,
+            "quote": "They better grab Giannis real quick or they are about to slip out of playoff contention. Curry left the game and still had the team high in points."
+          }
+        ],
+        "mentioned_referee_ids": [],
+        "validation": {
+          "hallucinated_ids": 0,
+          "verbatim_quotes": 3,
+          "non_verbatim_quotes": 0,
+          "invalid_referees": 0
+        }
+      }
+    }
+  ]
+}

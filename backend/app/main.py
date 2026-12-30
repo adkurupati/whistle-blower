@@ -1,4 +1,10 @@
-from fastapi import Depends, FastAPI, HTTPException, Response, status
+import datetime
+import logging
+import time
+from functools import lru_cache
+from zoneinfo import ZoneInfo
+
+from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -10,8 +16,17 @@ from app.auth import (
     hash_password,
     verify_password,
 )
+from app.chat.answer import cite
+from app.chat.embeddings import Embedder, get_embedder
+from app.chat.resolve import find_games, players_in
+from app.chat.retrieve import load_calls, report_status
+from app.chat.schemas import ChatIn, ChatOut, L2MReportOut
+from app.chat.service import Usage, chat as run_chat
+from app.config import settings
 from app.db import engine, get_db
+from app.llm.base import LLMError, cost_usd, get_provider
 from app.models import (
+    ChatQueryLog,
     FollowedTeam,
     Game,
     GameOfficial,
@@ -43,18 +58,33 @@ from app.schemas import (
     VoteIn,
     VoteOut,
 )
+from app.rate_limit import (
+    enforce_chat,
+    enforce_login_pre,
+    enforce_signup_pre,
+    record_login_failure,
+    record_signup_attempt,
+)
 from app.scoring import compute_rankings, league_average_correct_rate
+from app.season_type import is_public_game_id, public_games_filter
+
+log = logging.getLogger(__name__)
 
 app = FastAPI(title="WhistleBlower API")
 
-# Vite dev server runs on 5173. Add more origins here when deploying.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS origins come from settings. Local dev defaults to Vite on 5173; in
+# prod compose nginx serves the SPA and reverse-proxies /api/ to this
+# backend on the same origin, so CORS_ALLOW_ORIGINS should be [] there.
+# Mounting the middleware only when a non-empty list is set avoids a
+# needless preflight path in the same-origin case.
+if settings.cors_allow_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_allow_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 
 
 @app.get("/health")
@@ -69,7 +99,10 @@ def health():
 
 
 @app.post("/auth/signup", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
-def signup(payload: SignupIn, db: Session = Depends(get_db)):
+def signup(payload: SignupIn, request: Request, db: Session = Depends(get_db)):
+    enforce_signup_pre(request)
+    record_signup_attempt(request)
+
     existing = db.execute(
         select(User).where(User.email == payload.email)
     ).scalar_one_or_none()
@@ -86,11 +119,19 @@ def signup(payload: SignupIn, db: Session = Depends(get_db)):
 
 
 @app.post("/auth/login", response_model=TokenOut)
-def login(payload: LoginIn, db: Session = Depends(get_db)):
+def login(payload: LoginIn, request: Request, db: Session = Depends(get_db)):
+    # Rate-limit BEFORE the DB lookup so a hot bucket doesn't still cost a
+    # bcrypt verify per hit.
+    enforce_login_pre(request, payload.email)
+
     user = db.execute(
         select(User).where(User.email == payload.email)
     ).scalar_one_or_none()
     if user is None or not verify_password(payload.password, user.hashed_password):
+        # Only failures consume a slot — a legitimate login on a shared IP
+        # (coffee-shop WiFi, office NAT) can't be locked out by somebody
+        # else's typos as long as their own password is right.
+        record_login_failure(request, payload.email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid credentials")
 
     token, expires_in = create_access_token(user.id)
@@ -205,6 +246,12 @@ def list_teams(db: Session = Depends(get_db)):
 
 @app.get("/games/{game_id}", response_model=GameDetail)
 def get_game(game_id: str, db: Session = Depends(get_db)):
+    # Preseason (prefix 001) and All-Star (003) are hidden at read time, same
+    # as not-found. 404 instead of a "visible but marked" state keeps the
+    # public API with one not-shown state and the frontend contract simple;
+    # if we ever surface preseason, flip the filter and no UI redesign.
+    if not is_public_game_id(game_id):
+        raise HTTPException(status_code=404, detail=f"game {game_id} not found")
     game = db.get(Game, game_id)
     if game is None:
         raise HTTPException(status_code=404, detail=f"game {game_id} not found")
@@ -268,6 +315,87 @@ def get_game(game_id: str, db: Session = Depends(get_db)):
     )
 
 
+@app.get("/games/{game_id}/l2m", response_model=L2MReportOut)
+def get_game_l2m(game_id: str, db: Session = Depends(get_db)):
+    """Every reviewed call in the game's Last Two Minute report, in order."""
+    games = find_games(db, game_id=game_id)  # applies the public-games filter
+    if not games:
+        raise HTTPException(status_code=404, detail=f"game {game_id} not found")
+    report_id, known = report_status(db, game_id)
+    if report_id is None:
+        return L2MReportOut(
+            status="no_report" if known.last_outcome == "no_report" else "unknown",
+            calls=[],
+        )
+    calls = load_calls(db, report_id, players_in(db, [game_id]))
+    return L2MReportOut(status="report", calls=[cite(e, games[0]) for _, e in calls])
+
+
+@lru_cache(maxsize=1)
+def _chat_embedder() -> Embedder | None:
+    """None when switched off or unloadable: embeddings only add related-play
+    suggestions, so chat works without them. Cached either way, so a failed
+    download isn't retried on every message."""
+    if not settings.chat_use_embeddings:
+        return None
+    try:
+        return get_embedder()
+    except Exception:
+        log.exception("embedding model unavailable; chat continues without it")
+        return None
+
+
+def _user_today(timezone: str | None) -> datetime.date:
+    """The user's date, or Eastern (which game dates use) if unknown."""
+    try:
+        tz = ZoneInfo(timezone or "America/New_York")
+    except (KeyError, ValueError, OSError):
+        tz = ZoneInfo("America/New_York")
+    return datetime.datetime.now(tz).date()
+
+
+@app.post("/chat", response_model=ChatOut)
+def post_chat(payload: ChatIn, request: Request, db: Session = Depends(get_db)):
+    """Ask RefereeAI about a moment in a game. Answers only from L2M rows and
+    cites them. To answer a clarifying question, send back `state` with either
+    a new `message` or the `choice` of the option tapped."""
+    enforce_chat(request)
+    t0 = time.perf_counter()
+    try:
+        provider = get_provider()
+    except LLMError as e:
+        log.error("chat misconfigured: %s", e)
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "RefereeAI isn't available right now"
+        ) from e
+
+    def record(outcome: str, reason: str | None, usage: Usage) -> None:
+        db.add(ChatQueryLog(
+            outcome=outcome, reason=reason, provider=provider.name,
+            model=provider.model, wording=usage.wording,
+            wording_problem=usage.wording_problem, extract_ms=usage.extract_ms,
+            answer_ms=usage.answer_ms, word_ms=usage.word_ms,
+            total_ms=round((time.perf_counter() - t0) * 1000),
+            input_tokens=usage.input_tokens, output_tokens=usage.output_tokens,
+            cost_usd=cost_usd(usage.input_tokens, usage.output_tokens),
+        ))
+        db.commit()
+
+    try:
+        answer, usage = run_chat(db, provider, payload,
+                                 today=_user_today(payload.timezone),
+                                 embedder=_chat_embedder())
+    except LLMError as e:
+        log.warning("chat extraction failed: %s", e)
+        record("llm_error", None, Usage())
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            "RefereeAI couldn't read that just now. Try again in a moment.",
+        ) from e
+    record(answer.outcome, answer.reason, usage)
+    return answer
+
+
 @app.get("/referees/rankings", response_model=RefereeRankingsResponse)
 def referee_rankings(db: Session = Depends(get_db)):
     """Verified Ranking — Official Score per ref, sorted best to worst,
@@ -308,9 +436,13 @@ def get_referee(referee_id: int, db: Session = Depends(get_db)):
         .join(home_alias, home_alias.id == Game.home_team_id)
         .join(away_alias, away_alias.id == Game.away_team_id)
         .where(GameOfficial.referee_id == referee_id)
+        .where(public_games_filter())
         .order_by(Game.date, Game.id)
     ).all()
 
+    # Fouls_personal/drawn is a crew-level aggregate — exclude preseason/
+    # all-star from the totals so the dashboard number matches the games
+    # list on the same page.
     totals = db.execute(
         select(
             func.coalesce(func.sum(PlayerGameStats.fouls_personal), 0),
@@ -318,7 +450,9 @@ def get_referee(referee_id: int, db: Session = Depends(get_db)):
         )
         .select_from(PlayerGameStats)
         .join(GameOfficial, GameOfficial.game_id == PlayerGameStats.game_id)
+        .join(Game, Game.id == PlayerGameStats.game_id)
         .where(GameOfficial.referee_id == referee_id)
+        .where(public_games_filter())
     ).one()
 
     # Official Score comes from the ranking computation — pull just this ref
@@ -349,7 +483,10 @@ def get_referee(referee_id: int, db: Session = Depends(get_db)):
 
 
 def _ensure_game_and_ref(db: Session, game_id: str, referee_id: int) -> None:
-    if db.get(Game, game_id) is None:
+    # Voting on a hidden (preseason / all-star) game would create a vote the
+    # UI can never surface — reject up front with the same 404 the game
+    # detail endpoint returns.
+    if not is_public_game_id(game_id) or db.get(Game, game_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"game {game_id} not found")
     if db.get(Referee, referee_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"referee {referee_id} not found")

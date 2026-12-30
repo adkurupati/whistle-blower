@@ -1,6 +1,7 @@
 import { Gavel } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
 
+import { ChatPanel } from '@/components/ChatPanel'
 import { useAuth } from '@/context/AuthContext'
 
 export default function AppLayout() {
@@ -55,6 +56,7 @@ export default function AppLayout() {
       <main className="flex-1 max-w-6xl mx-auto w-full px-6 py-8">
         <Outlet />
       </main>
+      <ChatPanel />
     </div>
   )
 }

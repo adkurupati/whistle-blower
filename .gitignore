@@ -17,6 +17,7 @@ build/
 # Env / secrets
 .env
 .env.local
+.env.production
 *.pem
 *.key
 

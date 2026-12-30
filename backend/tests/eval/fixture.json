@@ -1,0 +1,845 @@
+{
+ "_about": "Seed data for the RefereeAI eval and tests. Games without flags are complete real L2M reports (comments for 0022400002 are cut at 110 characters). 'partial' games hold only the real rows we had, with rosters trimmed. 'synthetic' games are invented to cover cases the real ones don't; never load them into a real database. Player ids are made up.",
+ "teams": {
+  "1610612737": "Atlanta Hawks",
+  "1610612738": "Boston Celtics",
+  "1610612739": "Cleveland Cavaliers",
+  "1610612744": "Golden State Warriors",
+  "1610612746": "LA Clippers",
+  "1610612747": "Los Angeles Lakers",
+  "1610612748": "Miami Heat",
+  "1610612750": "Minnesota Timberwolves",
+  "1610612752": "New York Knicks",
+  "1610612756": "Phoenix Suns",
+  "1610612758": "Sacramento Kings",
+  "1610612760": "Oklahoma City Thunder",
+  "1610612761": "Toronto Raptors",
+  "1610612765": "Detroit Pistons",
+  "1610612766": "Charlotte Hornets",
+  "1610612743": "Denver Nuggets"
+ },
+ "tricodes": {
+  "ATL": 1610612737,
+  "BOS": 1610612738,
+  "CLE": 1610612739,
+  "GSW": 1610612744,
+  "LAC": 1610612746,
+  "LAL": 1610612747,
+  "MIA": 1610612748,
+  "MIN": 1610612750,
+  "NYK": 1610612752,
+  "PHX": 1610612756,
+  "SAC": 1610612758,
+  "OKC": 1610612760,
+  "TOR": 1610612761,
+  "DET": 1610612765,
+  "CHA": 1610612766,
+  "DEN": 1610612743
+ },
+ "players": {
+  "Amir Coffey": 990000001,
+  "Ivica Zubac": 990000002,
+  "James Harden": 990000003,
+  "Kevin Porter Jr.": 990000004,
+  "Kris Dunn": 990000005,
+  "Nicolas Batum": 990000006,
+  "Anthony Edwards": 990000007,
+  "Julius Randle": 990000008,
+  "Mike Conley": 990000009,
+  "Nickeil Alexander-Walker": 990000010,
+  "Rudy Gobert": 990000011,
+  "Bam Adebayo": 990000012,
+  "Duncan Robinson": 990000013,
+  "Haywood Highsmith": 990000014,
+  "Terry Rozier": 990000015,
+  "Tyler Herro": 990000016,
+  "Cade Cunningham": 990000017,
+  "Isaiah Stewart": 990000018,
+  "Jaden Ivey": 990000019,
+  "Jalen Duren": 990000020,
+  "Malik Beasley": 990000021,
+  "Simone Fontecchio": 990000022,
+  "Tobias Harris": 990000023,
+  "Jakob Poeltl": 990000024,
+  "RJ Barrett": 990000025,
+  "Scottie Barnes": 990000026,
+  "Jayson Tatum": 990000027,
+  "Jaylen Brown": 990000028,
+  "Derrick White": 990000029,
+  "De'Aaron Fox": 990000030,
+  "Domantas Sabonis": 990000031,
+  "Trae Young": 990000032,
+  "Jalen Johnson": 990000033,
+  "Brandon Miller": 990000034,
+  "LaMelo Ball": 990000035,
+  "Stephen Curry": 990000036,
+  "Draymond Green": 990000037,
+  "Terance Mann": 990000038,
+  "Jalen Brunson": 990000039,
+  "Karl-Anthony Towns": 990000040,
+  "OG Anunoby": 990000041,
+  "Donovan Mitchell": 990000042,
+  "Evan Mobley": 990000043,
+  "Kevin Durant": 990000044,
+  "Devin Booker": 990000045,
+  "LeBron James": 990000046,
+  "Anthony Davis": 990000047,
+  "Nikola Jokić": 990000048,
+  "Jamal Murray": 990000049,
+  "Jalen Williams": 990000050,
+  "Jaylin Williams": 990000051,
+  "Shai Gilgeous-Alexander": 990000052
+ },
+ "games": [
+  {
+   "id": "0022400044",
+   "date": "2024-11-29",
+   "away": "LAC",
+   "home": "MIN",
+   "check": "report",
+   "roster": {
+    "LAC": [
+     "Amir Coffey",
+     "Ivica Zubac",
+     "James Harden",
+     "Kevin Porter Jr.",
+     "Kris Dunn",
+     "Nicolas Batum"
+    ],
+    "MIN": [
+     "Anthony Edwards",
+     "Julius Randle",
+     "Mike Conley",
+     "Nickeil Alexander-Walker",
+     "Rudy Gobert"
+    ]
+   },
+   "calls": [
+    [
+     "Q4",
+     "02:00.0",
+     "Foul: Loose Ball",
+     "CNC",
+     "Ivica Zubac",
+     "Julius Randle",
+     "Zubac (LAC) makes clean contact with the ball in an attempt to deflect the rebound away from Randle (MIN). Any follow-through contact is deemed marginal."
+    ],
+    [
+     "Q4",
+     "01:51.2",
+     "Foul: Offensive",
+     "CNC",
+     "Anthony Edwards",
+     "Kevin Porter Jr.",
+     "Edwards (MIN) brings his hand towards Porter Jr.&apos;s (LAC) arm in the post, and the contact is marginal."
+    ],
+    [
+     "Q4",
+     "01:45.8",
+     "Foul: Shooting",
+     "CC",
+     "Kevin Porter Jr.",
+     "Anthony Edwards",
+     "Porter Jr. (LAC) initiates contact with Edwards&apos; (MIN) arm, which affects his post shot attempt."
+    ],
+    [
+     "Q4",
+     "01:35",
+     "Foul: Personal",
+     "CNC",
+     "Rudy Gobert",
+     "Ivica Zubac",
+     "Gobert (MIN) and Zubac (LAC) briefly engage and disengage as they position themselves off ball."
+    ],
+    [
+     "Q4",
+     "01:31",
+     "Foul: Personal",
+     "CNC",
+     "Nickeil Alexander-Walker",
+     "Kevin Porter Jr.",
+     "Alexander-Walker (MIN) maintains a legal guarding position and avoids any illegal contact as he defends Porter Jr. (LAC) at the end of the drive. Porter Jr. attempts to come to a stop and his ankle turns awkwardly, which causes him to lose his balance on is own accord."
+    ],
+    [
+     "Q4",
+     "01:29.0",
+     "Stoppage: Out-of-Bounds",
+     "CC",
+     "Clippers",
+     "Timberwolves",
+     "Porter Jr. (LAC) is the last player to touch the ball before the ball goes out of bounds.  Possession is correctly awarded to the Timberwolves."
+    ],
+    [
+     "Q4",
+     "01:16",
+     "Foul: Personal",
+     "CNC",
+     "Kris Dunn",
+     "Mike Conley",
+     "Dunn (LAC) avoids making any illegal contact with Conley (MIN) as Conley bobbles the ball upon receiving the pass. Conley gains possession and releases the pass prior to stepping into the backcourt."
+    ],
+    [
+     "Q4",
+     "01:14.9",
+     "Foul: Personal",
+     "CNC",
+     "Ivica Zubac",
+     "Anthony Edwards",
+     "Zubac (LAC) cleanly deflects the ball away from Edwards (MIN).  Any ensuing contact after the deflection is considered incidental."
+    ],
+    [
+     "Q4",
+     "01:09.3",
+     "Turnover: Lost Ball Out of Bounds",
+     "CC",
+     "Anthony Edwards",
+     "Kris Dunn",
+     "Edwards (MIN) deflects the loose ball away from Dunn (LAC) and is the last player to touch the ball before it goes out of bounds. Possession is correctly awarded to the Clippers."
+    ],
+    [
+     "Q4",
+     "00:55.6",
+     "Foul: Shooting",
+     "CNC",
+     "Julius Randle",
+     "James Harden",
+     "Randle (MIN) legally contests Harden&apos;s (LAC) jump shot attempt."
+    ],
+    [
+     "Q4",
+     "00:53.7",
+     "Foul: Shooting",
+     "CNC",
+     "Rudy Gobert",
+     "Ivica Zubac",
+     "Gobert (MIN) brings his arm toward the ball, and he grazes the top of Zubac&apos;s (LAC) head after he has released his put back attempt at the rim.  Contact to an opponent&apos;s head/face can be deemed marginal when the result of a natural basketball move, provided the contact is not disproportionate or uncontrolled."
+    ],
+    [
+     "Q4",
+     "00:36",
+     "Foul: Personal",
+     "CNC",
+     "Amir Coffey",
+     "Anthony Edwards",
+     "Coffey (LAC) is moving alongside Edwards&apos; (MIN) path and marginal body contact occurs as they come together during the drive."
+    ],
+    [
+     "Q4",
+     "00:32.7",
+     "Foul: Shooting",
+     "CNC",
+     "Nicolas Batum",
+     "Nickeil Alexander-Walker",
+     "Batum (LAC) contests Alexander-Walker&apos;s (MIN) jump shot and the contact after the release, and follow-through, is marginal."
+    ],
+    [
+     "Q4",
+     "00:30.1",
+     "Foul: Loose Ball",
+     "CNC",
+     "James Harden",
+     "Rudy Gobert",
+     "Harden (LAC) briefly grasps and immediately releases Gobert&apos;s (MIN) arm during rebounding."
+    ],
+    [
+     "Q4",
+     "00:30.1",
+     "Foul: Loose Ball",
+     "CNC",
+     "Rudy Gobert",
+     "Kris Dunn",
+     "Gobert (MIN) grasps Dunn&apos;s (LAC) jersey and quickly releases it as Dunn elevates to pursue the rebound."
+    ],
+    [
+     "Q4",
+     "00:27.6",
+     "Foul: Personal",
+     "CNC",
+     "Mike Conley",
+     "Kris Dunn",
+     "Dunn (LAC) slips and falls on his own accord as he begins to dribble the ball in transition. He loses control of the ball and Conley (MIN) cleanly secures the loose ball."
+    ],
+    [
+     "Q4",
+     "00:02.1",
+     "Foul: Loose Ball",
+     "CNC",
+     "Rudy Gobert",
+     "Kris Dunn",
+     "Gobert (MIN) makes clean contact with the ball as he pulls the ball away from Dunn (LAC) during rebounding."
+    ]
+   ]
+  },
+  {
+   "id": "0022400002",
+   "date": "2024-11-12",
+   "away": "MIA",
+   "home": "DET",
+   "check": "report",
+   "roster": {
+    "MIA": [
+     "Bam Adebayo",
+     "Duncan Robinson",
+     "Haywood Highsmith",
+     "Terry Rozier",
+     "Tyler Herro"
+    ],
+    "DET": [
+     "Cade Cunningham",
+     "Isaiah Stewart",
+     "Jaden Ivey",
+     "Jalen Duren",
+     "Malik Beasley",
+     "Simone Fontecchio",
+     "Tobias Harris"
+    ]
+   },
+   "calls": [
+    [
+     "Q4",
+     "01:54.2",
+     "Foul: Offensive",
+     "CNC",
+     "Bam Adebayo",
+     "Tobias Harris",
+     "Adebayo (MIA) places both hands on Harris (DET) as he sets the screen and releases but the contact is marginal"
+    ],
+    [
+     "Q4",
+     "01:52.0",
+     "Turnover: Stepped out of Bounds",
+     "CNC",
+     "Haywood Highsmith",
+     "Pistons",
+     "Highsmith (MIA) avoids stepping out of bounds while in possession of the ball."
+    ],
+    [
+     "Q4",
+     "01:36.0",
+     "Foul: Personal",
+     "CNC",
+     "Haywood Highsmith",
+     "Cade Cunningham",
+     "Highsmith (MIA) and Cunningham (DET) engage and disengage with one another and marginal contact occurs off-bal"
+    ],
+    [
+     "Q4",
+     "01:32.1",
+     "Foul: Offensive",
+     "CC",
+     "Jaden Ivey",
+     "Duncan Robinson",
+     "Robinson (MIA) establishes himself in a legal guarding position in Ivey&apos;s (DET) path and is dislodged fro"
+    ],
+    [
+     "Q4",
+     "01:26.0",
+     "Foul: Offensive",
+     "CNC",
+     "Duncan Robinson",
+     "Malik Beasley",
+     "Beasley (DET) places an arm across Robinson&apos;s (MIA) front and Robinson briefly grasps his arm in response"
+    ],
+    [
+     "Q4",
+     "01:08.0",
+     "Foul: Personal",
+     "CNC",
+     "Duncan Robinson",
+     "Isaiah Stewart",
+     "Robinson (MIA) lowers his arm as he contests Stewart&apos;s (DET) drive to the basket and the contact with his"
+    ],
+    [
+     "Q4",
+     "00:21.2",
+     "Foul: Loose Ball",
+     "CC",
+     "Jaden Ivey",
+     "Terry Rozier",
+     "Ivey (DET) dives for the loose ball and initiates contact to Rozier&apos;s (MIA) lower body that causes him to"
+    ],
+    [
+     "Q4",
+     "00:11.5",
+     "Foul: Personal",
+     "CNC",
+     "Malik Beasley",
+     "Tyler Herro",
+     "Beasley (DET) briefly engages with Herro (MIA) off ball, but the contact does not affect his FOM."
+    ],
+    [
+     "Q4",
+     "00:04.0",
+     "Foul: Personal",
+     "CNC",
+     "Jaden Ivey",
+     "Tyler Herro",
+     "Herro (MIA) loses control of the ball on his own and when Ivey (DET) reaches in for the loose ball, the contra"
+    ],
+    [
+     "Q4",
+     "00:02.0",
+     "Foul: Shooting",
+     "CNC",
+     "Jaden Ivey",
+     "Tyler Herro",
+     "Ivey (DET) legally contests Herro&apos;s (MIA) jump shot attempt."
+    ],
+    [
+     "Q5",
+     "01:59.5",
+     "Foul: Shooting",
+     "CNC",
+     "Tyler Herro",
+     "Jaden Ivey",
+     "Herro (MIA) maintains a legal guarding position during Ivey&apos;s (DET) drive to the basket and the contact i"
+    ],
+    [
+     "Q5",
+     "01:19.4",
+     "Foul: Shooting",
+     "CC",
+     "Tyler Herro",
+     "Jalen Duren",
+     "Although Herro (MIA) makes contact with the ball, he initiates illegal contact across Duren&apos;s (DET) arm i"
+    ],
+    [
+     "Q5",
+     "01:01.2",
+     "Foul: Shooting",
+     "CNC",
+     "Jalen Duren",
+     "Duncan Robinson",
+     "Duren (DET) avoids making contact with Robinson&apos;s (MIA) arm during his driving shot attempt."
+    ],
+    [
+     "Q5",
+     "00:56.5",
+     "Foul: Shooting",
+     "CC",
+     "Jaden Ivey",
+     "Bam Adebayo",
+     "Ivey (DET) initiates contact across Adebayo&apos;s (MIA) arm, which affects his shot attempt near the rim."
+    ],
+    [
+     "Q5",
+     "00:43.0",
+     "Foul: Defense 3 Second",
+     "INC",
+     "Bam Adebayo",
+     "Pistons",
+     "Adebayo (MIA) is in the paint for longer than three seconds without imminently actively guarding an opponent."
+    ],
+    [
+     "Q5",
+     "00:32.4",
+     "Foul: Personal",
+     "CNC",
+     "Simone Fontecchio",
+     "Bam Adebayo",
+     "Fontecchio (DET) makes contact with the ball and incidental contact with Adebayo&apos;s (MIA) hand on the ball"
+    ],
+    [
+     "Q5",
+     "00:28.0",
+     "Turnover: Stepped out of Bounds",
+     "CC",
+     "Terry Rozier",
+     "Pistons",
+     "Rozier (MIA) steps out of bounds while in possession of the ball."
+    ],
+    [
+     "Q5",
+     "00:28.0",
+     "Foul: Offensive",
+     "CNC",
+     "Isaiah Stewart",
+     "Terry Rozier",
+     "Stewart (DET) establishes himself in a screening position in Rozier&apos;s (MIA) path and does not deliver con"
+    ],
+    [
+     "Q5",
+     "00:20.0",
+     "Foul: Shooting",
+     "CNC",
+     "Haywood Highsmith",
+     "Cade Cunningham",
+     "Highsmith (MIA) reaches in and makes marginal contact with Cunningham&apos;s (DET) wrist before cleanly dislod"
+    ],
+    [
+     "Q5",
+     "00:17.0",
+     "Foul: Loose Ball",
+     "INC",
+     "Bam Adebayo",
+     "Cade Cunningham",
+     "Adebayo (MIA) holds down Cunningham&apos;s (DET) arm, affecting his ability to pursue the jump ball."
+    ],
+    [
+     "Q5",
+     "00:03.1",
+     "Foul: Shooting",
+     "CNC",
+     "Malik Beasley",
+     "Tyler Herro",
+     "Beasley (DET) has a hand placed against Herro&apos;s (MIA) body but the marginal contact does not affect his d"
+    ],
+    [
+     "Q5",
+     "00:01.1",
+     "Foul: Technical",
+     "CC",
+     "Heat",
+     "Pistons",
+     "MIA requests a timeout when they have none remaining. A technical foul was correctly assessed, and the ball th"
+    ],
+    [
+     "Q5",
+     "00:00.1",
+     "Foul: Personal",
+     "CC",
+     "Haywood Highsmith",
+     "Malik Beasley",
+     "Highsmith (MIA) commits a take foul on Beasley (DET)."
+    ]
+   ]
+  },
+  {
+   "id": "0022400230",
+   "date": "2024-11-16",
+   "away": "TOR",
+   "home": "BOS",
+   "check": "report",
+   "roster": {
+    "TOR": [
+     "Jakob Poeltl",
+     "RJ Barrett",
+     "Scottie Barnes"
+    ],
+    "BOS": [
+     "Jayson Tatum",
+     "Jaylen Brown",
+     "Derrick White"
+    ]
+   },
+   "calls": [
+    [
+     "Q4",
+     "00:26.5",
+     "Turnover: 3 Second Violation",
+     "INC",
+     "Jakob P?ltl",
+     "Celtics",
+     ""
+    ],
+    [
+     "Q5",
+     "00:03.4",
+     "Turnover: Traveling",
+     "INC",
+     "Jayson Tatum",
+     "Raptors",
+     ""
+    ]
+   ],
+   "partial": true
+  },
+  {
+   "id": "0022400143",
+   "date": "2024-11-02",
+   "away": "SAC",
+   "home": "TOR",
+   "check": "report",
+   "roster": {
+    "TOR": [
+     "Jakob Poeltl",
+     "RJ Barrett"
+    ],
+    "SAC": [
+     "De'Aaron Fox",
+     "Domantas Sabonis"
+    ]
+   },
+   "calls": [
+    [
+     "Q4",
+     "00:17.3",
+     "Turnover: Traveling",
+     "INC",
+     "RJ Barrett",
+     "Kings",
+     ""
+    ]
+   ],
+   "partial": true
+  },
+  {
+   "id": "0022400300",
+   "date": "2024-11-30",
+   "away": "ATL",
+   "home": "CHA",
+   "check": "report",
+   "roster": {
+    "ATL": [
+     "Trae Young",
+     "Jalen Johnson"
+    ],
+    "CHA": [
+     "Brandon Miller",
+     "LaMelo Ball"
+    ]
+   },
+   "calls": [
+    [
+     "Q4",
+     "00:17.7",
+     "Turnover: Traveling",
+     "INC",
+     "Brandon Miller",
+     "Hawks",
+     ""
+    ]
+   ],
+   "partial": true
+  },
+  {
+   "id": "0022400251",
+   "date": "2024-11-18",
+   "away": "GSW",
+   "home": "LAC",
+   "check": "report",
+   "roster": {
+    "GSW": [
+     "Stephen Curry",
+     "Draymond Green"
+    ],
+    "LAC": [
+     "Terance Mann",
+     "James Harden"
+    ]
+   },
+   "calls": [
+    [
+     "Q4",
+     "01:02.7",
+     "Turnover: Palming",
+     "INC",
+     "Terance Mann",
+     "Warriors",
+     ""
+    ]
+   ],
+   "partial": true
+  },
+  {
+   "id": "0022499001",
+   "date": "2024-12-02",
+   "away": "BOS",
+   "home": "NYK",
+   "check": "report",
+   "roster": {
+    "BOS": [
+     "Jayson Tatum",
+     "Jaylen Brown",
+     "Derrick White"
+    ],
+    "NYK": [
+     "Jalen Brunson",
+     "Karl-Anthony Towns",
+     "OG Anunoby"
+    ]
+   },
+   "calls": [
+    [
+     "Q4",
+     "01:08.0",
+     "Turnover: Double Dribble",
+     "INC",
+     "Jayson Tatum",
+     "Knicks",
+     "Tatum (BOS) regains his dribble after ending it with two hands on the ball."
+    ],
+    [
+     "Q4",
+     "00:41.0",
+     "Turnover: Traveling",
+     "CNC",
+     "Jayson Tatum",
+     "Knicks",
+     "Tatum (BOS) establishes his pivot foot and releases the ball before it returns to the floor."
+    ],
+    [
+     "Q4",
+     "00:30.0",
+     "Foul: Personal",
+     "CC",
+     "Jalen Brunson",
+     "Jaylen Brown",
+     "Brunson (NYK) wraps up Brown (BOS) to stop the clock."
+    ],
+    [
+     "Q4",
+     "00:12.0",
+     "Foul: Personal",
+     "",
+     "OG Anunoby",
+     "Derrick White",
+     "Anunoby (NYK) and White (BOS) make contact that is not detectable without technology."
+    ]
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "0022499006",
+   "date": "2024-11-04",
+   "away": "NYK",
+   "home": "BOS",
+   "check": "report",
+   "roster": {
+    "BOS": [
+     "Jayson Tatum",
+     "Jaylen Brown",
+     "Derrick White"
+    ],
+    "NYK": [
+     "Jalen Brunson",
+     "Karl-Anthony Towns",
+     "OG Anunoby"
+    ]
+   },
+   "calls": [
+    [
+     "Q4",
+     "00:50.0",
+     "Foul: Shooting",
+     "CC",
+     "Karl-Anthony Towns",
+     "Jayson Tatum",
+     "Towns (NYK) makes contact with Tatum&apos;s (BOS) arm."
+    ]
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "0022499002",
+   "date": "2024-12-01",
+   "away": "BOS",
+   "home": "CLE",
+   "check": "no_report",
+   "roster": {
+    "BOS": [
+     "Jayson Tatum",
+     "Jaylen Brown",
+     "Derrick White"
+    ],
+    "CLE": [
+     "Donovan Mitchell",
+     "Evan Mobley"
+    ]
+   },
+   "calls": [],
+   "checked": "2024-12-03",
+   "synthetic": true
+  },
+  {
+   "id": "0022499003",
+   "date": "2024-12-02",
+   "away": "PHX",
+   "home": "LAL",
+   "check": "no_report",
+   "roster": {
+    "PHX": [
+     "Kevin Durant",
+     "Devin Booker"
+    ],
+    "LAL": [
+     "LeBron James",
+     "Anthony Davis"
+    ]
+   },
+   "calls": [],
+   "checked": "2024-12-03",
+   "synthetic": true
+  },
+  {
+   "id": "0022499004",
+   "date": "2024-11-25",
+   "away": "DEN",
+   "home": "OKC",
+   "check": null,
+   "roster": {
+    "DEN": [
+     "Nikola Jokić",
+     "Jamal Murray"
+    ],
+    "OKC": [
+     "Jalen Williams",
+     "Jaylin Williams",
+     "Shai Gilgeous-Alexander"
+    ]
+   },
+   "calls": [],
+   "synthetic": true
+  },
+  {
+   "id": "0022499007",
+   "date": "2024-11-20",
+   "away": "OKC",
+   "home": "DEN",
+   "check": "report",
+   "roster": {
+    "DEN": [
+     "Nikola Jokić",
+     "Jamal Murray"
+    ],
+    "OKC": [
+     "Jalen Williams",
+     "Jaylin Williams",
+     "Shai Gilgeous-Alexander"
+    ]
+   },
+   "calls": [
+    [
+     "Q4",
+     "00:55.0",
+     "Foul: Offensive",
+     "IC",
+     "Nikola Jokic",
+     "Jalen Williams",
+     "Williams (OKC) is moving when contact occurs with Jokic (DEN)."
+    ],
+    [
+     "Q4",
+     "00:20.0",
+     "Foul: Personal",
+     "CC",
+     "Shai Gilgeous-Alexander",
+     "Jamal Murray",
+     "Gilgeous-Alexander (OKC) fouls Murray (DEN) intentionally."
+    ]
+   ],
+   "synthetic": true
+  },
+  {
+   "id": "0012499005",
+   "date": "2024-10-14",
+   "away": "BOS",
+   "home": "NYK",
+   "check": null,
+   "roster": {
+    "BOS": [
+     "Jayson Tatum",
+     "Jaylen Brown",
+     "Derrick White"
+    ],
+    "NYK": [
+     "Jalen Brunson",
+     "Karl-Anthony Towns",
+     "OG Anunoby"
+    ]
+   },
+   "calls": [],
+   "synthetic": true
+  }
+ ]
+}
