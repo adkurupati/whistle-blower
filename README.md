@@ -1,96 +1,139 @@
 # WhistleBlower
 
-A dashboard tracking NBA referee accuracy and controversy. Every referee gets three scores: an **Official Score** (computed from the NBA's own Last Two Minute Reports), an **Audience Score** (community per-game voting), and an **AI Verdict** (an LLM + RAG system that reads social discussion about a play and synthesizes a judgment — correct, controversial, or wrong — validated against official rulings wherever the two overlap).
+A dashboard tracking NBA referee accuracy, built on the league's own Last Two Minute (L2M) reports.
 
-## Status
+- **Official Score**: each referee's correct-call rate from L2M reports, adjusted for sample size. L2M data doesn't say which official made a call, so the whole crew shares credit for each game.
+- **Audience Score**: fan ratings per referee, per game.
+- **RefereeAI**: ask about a specific play in plain English and get an answer from the L2M data, with the source rows cited.
 
-Early build. See Roadmap below for what's done vs. in progress.
+It also ingests new games daily, shows every reviewed call on the game page, and lets users follow teams.
 
-## Why this exists
+## RefereeAI
 
-Existing NBA referee stats sites (NBAstuffer, RefMetrics) report accuracy from official data. Existing AI sports tools generally don't validate their output against ground truth. This project does both: an LLM-driven verdict system that's actually checked against the NBA's own officiating reports where they overlap, instead of an unvalidated black box.
+> **did tatem travel at the end of ot vs the raptors nov 16 2024**
+>
+> The L2M report for Toronto Raptors @ Boston Celtics on Nov 16, 2024 reviewed this. Turnover: Traveling at 0:03.4 in OT (Jayson Tatum / Raptors): ruled an incorrect non-call. NBA comment: "Tatum (BOS) slides his pivot foot before releasing his dribble."
 
-## Tech Stack
+The LLM reads the question. It doesn't decide the answer.
 
-- **Backend**: Python, FastAPI
-- **Frontend**: React (Vite)
-- **Database**: PostgreSQL
-- **Vector DB**: Qdrant (self-hosted)
-- **LLM**: Ollama (local)
-- **Agent tooling**: MCP
-- **ML**: PyTorch (discussion triage classifier)
-- **Deployment**: Docker, AWS free tier
+1. **Extract**: the LLM pulls out the player, teams, date, clock and call. Anything that isn't in the message is dropped.
+2. **Resolve**: code matches misspellings, nicknames and phrases like "last night" to real players and games, and asks when it's unsure.
+3. **Retrieve**: SQL finds every reviewed play around that moment. pgvector suggests related plays when nothing matches.
+4. **Classify**: plain rules decide whether the call was reviewed, something else was, nothing was, or the report doesn't cover it.
+5. **Answer**: built from the cited rows.
+
+It keeps "not in the report" separate from "didn't happen", and says when a game has no report.
+
+**Why the LLM doesn't write the answers:** an option to let it reword them exists but is off by default. With a local 3B model, only 7 of 19 rewordings passed the automatic check, and one of the rejected ones contained an invented detail that contradicted the ruling.
+
+**Testing:** 47 of 47 eval questions pass end to end with qwen2.5 3B running locally. Those questions were written alongside the rules, so treat this as a regression suite, not an accuracy figure. Run it with `python scripts/eval_chat.py --llm`.
+
+## What didn't work
+
+The original plan had a third score, an **AI Verdict** that judged officiating from YouTube comments. The pipeline was built and then shelved, because the results didn't hold up:
+
+- Fan discussion showed no measurable link to the errors in L2M reports (15 games).
+- In a manual check of 5 verdicts, only 1 was fully supported by the comments it cited.
+
+That result is why RefereeAI keeps decisions out of the LLM. Details are in the [spec](./whistle-blower-spec.md).
+
+## Tech stack
+
+- **Backend**: Python, FastAPI, SQLAlchemy, Alembic
+- **Frontend**: React, TypeScript, Vite, Tailwind, TanStack Query
+- **Database**: PostgreSQL with pgvector
+- **LLM**: Ollama locally by default, or Gemini, behind one interface
+- **Embeddings**: all-MiniLM-L6-v2 through ONNX (fastembed)
+- **Deployment**: Docker Compose, tested locally; not hosted yet
+- **Shelved AI Verdict pipeline**: PyTorch, Qdrant
 
 ## Architecture
 
 ```
- ┌─────────────┐      ┌──────────────┐      ┌─────────────┐
- │   React     │◄────►│   FastAPI    │◄────►│  PostgreSQL │
- │  (frontend) │      │  (backend)   │      │  (primary)  │
- └─────────────┘      └──────┬───────┘      └─────────────┘
-                             │
-                    ┌────────┴────────┐
-                    ▼                 ▼
-               ┌────────┐        ┌──────────┐
-               │ Qdrant │        │  Ollama  │
-               │(vector)│        │  (LLM)   │
-               └────────┘        └──────────┘
+ ┌─────────────┐      ┌──────────────┐      ┌──────────────────┐
+ │    React    │◄────►│   FastAPI    │◄────►│    PostgreSQL    │
+ │  (frontend) │      │  (backend)   │      │   + pgvector     │
+ └─────────────┘      └──────┬───────┘      └──────────────────┘
+                             │                        ▲
+                             ▼                        │
+                    ┌─────────────────┐      ┌────────┴─────────┐
+                    │ Ollama / Gemini │      │   Daily ingest   │
+                    │ (reads the      │      │  nba_api + L2M   │
+                    │  question)      │      │     reports      │
+                    └─────────────────┘      └──────────────────┘
 ```
 
-Data sources: NBA Last Two Minute Reports, `nba_api` (box scores, officiating assignments), YouTube Data API (comments on game-recap/controversy-reaction videos — chosen over Reddit, which gates ML-training use behind a manual approval process; see spec's Fan Discussion Sourcing section). See the spec doc for why X/Twitter was ruled out (no free API tier as of Feb 2026) and why CV-based call detection is explicitly deferred.
+**Data sources:** NBA Last Two Minute reports, and `nba_api` for box scores, officiating crews and play-by-play. The shelved pipeline also used the YouTube Data API.
 
 ## Roadmap
 
-- [x] Phase 1 — Foundations (schema, auth, league data ingestion)
-- [x] Phase 2 — L2M report ingestion + Official Score
-- [x] Phase 3 — React dashboard + game/referee detail views
-- [x] Phase 4 — Per-game voting (Audience Score)
-- [x] Phase 5 — Team following + email digest
-- [x] Phase 6 — YouTube ingestion + PyTorch triage classifier (PR-AUC 0.924)
-- [ ] Phase 7 — AI Verdict engine (RAG + Ollama, validated against L2M)
-- [ ] Phase 8 — RAG explainer
-- [ ] Phase 9 — Agent/MCP chat interface (RefereeAI built: grounded Q&A over L2M reports; MCP not started)
-- [ ] Phase 10 — Docker + AWS deployment
-- [ ] (later) Live push notifications
-- [ ] (later, exploratory) CV-based call detection
+- [x] Phase 1: schema, auth, league data ingestion
+- [x] Phase 2: L2M ingestion and Official Score
+- [x] Phase 3: dashboard, game and referee pages
+- [x] Phase 4: per-game voting (Audience Score)
+- [x] Phase 5: team following and digest (emails are logged, not sent yet)
+- [x] Phase 6: YouTube ingestion and PyTorch comment classifier
+- [x] Phase 7: AI Verdict built, tested and shelved (see above)
+- [x] Phase 7.5: daily ingestion of current-season games
+- [ ] Phase 8: RAG explainer
+- [ ] Phase 9: chat (RefereeAI done; MCP tools not started)
+- [ ] Phase 10: deployment (containers done; AWS not started)
 
-## Local Development
+## Local development
+
+Needs Docker, Python 3.13 or newer, Node, and [Ollama](https://ollama.com) for RefereeAI.
 
 ```bash
-docker-compose up -d        # Postgres, Qdrant
+docker compose up -d postgres
 
 cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env        # fill in DATABASE_URL, JWT_SECRET
-alembic upgrade head        # create/update schema (needs the pgvector image from docker-compose)
-python scripts/embed_l2m_calls.py   # optional: embeddings for RefereeAI
+cp .env.example .env
+alembic upgrade head
+```
+
+Set `DATABASE_URL` and `JWT_SECRET` in `.env` before running `alembic`.
+
+Load some games. This is paced to stay under the NBA's rate limits, so a full season takes about an hour. Change the date to go further back:
+
+```bash
+python scripts/daily_ingest.py --since 2026-12-20
+python scripts/embed_l2m_calls.py
+```
+
+Start the API:
+
+```bash
+ollama pull qwen2.5:3b-instruct-q4_K_M
 uvicorn app.main:app --reload
 ```
 
-API docs (Swagger UI): http://127.0.0.1:8000/docs
-
-In a second terminal, with the backend running:
+In a second terminal, start the frontend:
 
 ```bash
 cd frontend
-cp .env.example .env        # VITE_API_BASE_URL=http://localhost:8000
-npm install
+cp .env.example .env
+npm install --legacy-peer-deps
 npm run dev
 ```
 
-App: http://localhost:5173
+The app runs at http://localhost:5173, with API docs at http://localhost:8000/docs.
 
-RefereeAI (the chat panel) uses a local model by default:
+To use Gemini instead of Ollama, set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY` in `backend/.env`.
+
+### Tests
+
+Run from `backend/`, with Postgres running:
 
 ```bash
-ollama pull qwen2.5:3b-instruct-q4_K_M      # and keep Ollama running
-python scripts/eval_chat.py --llm           # from backend/: accuracy, latency, tokens
+pytest tests
+python scripts/eval_chat.py
 ```
 
-Or set `LLM_PROVIDER=gemini` and `GEMINI_API_KEY` in `backend/.env`.
+### Frontend types
 
-If backend routes ever change, regenerate frontend types (backend must be running):
+After changing backend routes, regenerate these from `frontend/`, with the backend running:
 
 ```bash
 npm run gen:types
